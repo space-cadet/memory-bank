@@ -1,5 +1,5 @@
 # System Patterns
-*Last Updated: 2026-09-08 16:09:24 IST*
+*Last Updated: 2026-12-11 10:07:17 IST*
 
 ## Core Principles
 
@@ -90,6 +90,16 @@
 - Verify cross-references after major updates
 
 ## Experimental Patterns (Not Production)
+
+### Event-Sourced State + Disposable SQLite Index (T31)
+**Status**: Planned vertical slice (replaces SQLite-first scaffolding; production remains text-first until dogfooded)
+
+Promotes T28's findings into a simplified architecture owned directly by `mb-cli`:
+- **Strict layer boundary**: Structured state (tasks, sessions, edit log, decisions) lives in committed immutable per-event JSON files (`memory-bank/events/`); knowledge docs (`implementation-details/`, `techContext.md`, `productContext.md`) remain hand-edited Markdown forever.
+- **Disposable local SQLite index**: Gitignored `memory-bank/.cache/index.sqlite` rebuilt automatically using built-in `node:sqlite` (WAL + FTS5), replacing in-memory `sql.js`.
+- **Single CLI runtime**: No copied `memory-bank/database/` sub-package or per-repo `pnpm install`.
+- **One-way generated views**: `tasks.md`, `session_cache.md`, and `edit_history.md` are strictly read-only projections.
+See `implementation-details/event-sourced-sqlite-index-plan.md`.
 
 ### Event-Backed Coordination (T28)
 **Status**: Experiment complete; revise before adoption

@@ -1,29 +1,39 @@
 # Session Cache
 
 *Created: 2026-08-14 IST*
-*Last Updated: 2026-09-24 15:41:13 IST*
+*Last Updated: 2026-12-11 10:07:17 IST*
 
-**Started**: 2026-09-24 01:17:41 IST
-**Focus Task**: META-1: Memory Bank Update and Maintenance
-**Session File**: `sessions/2026-09-24-night.md`
-**Status**: 🔄 Workflow timing follow-up active; T29 candidate evaluation planned
+**Started**: 2026-12-11 10:07:17 IST
+**Focus Task**: T31: Event-Sourced Memory Bank and Disposable SQLite Index
+**Session File**: `sessions/2026-12-11-morning.md`
+**Status**: 🔄 T31 architecture plan recorded; ready to implement T31a vertical slice
 
 ## Overview
 
-- Last Session: 2026-09-24
-- Current Period: night
+- Last Session: 2026-12-11
+- Current Period: morning
 
 ## Active Tasks
 
-### T29: Evaluate Beads and Dolt for Multi-Worktree Memory Bank Coordination
+### T31: Event-Sourced Memory Bank and Disposable SQLite Index
 **Status:** 🔄 **IN PROGRESS**
-**Context**: Candidate research and disposable experiment plan recorded; no production migration.
-**Next**: Run the worktree, branch reconciliation, projection, and recovery checks from `implementation-details/beads-dolt-experiment-plan.md`.
+**Context**: Four architectural cuts recorded in `implementation-details/event-sourced-sqlite-index-plan.md` (event files as structured authority, gitignored `node:sqlite` cache, `mb-cli`-owned runtime, one-way Markdown views). Production stays text-first until dogfooded.
+**Next**: Start T31a by promoting T28's event store/state logic into `mb-cli` with `expected_version` checks.
 
 ### META-1: Memory Bank Update and Maintenance
 **Status:** 🔄 **IN PROGRESS**
-**Context**: Align global and repository text workflows; validate one edit chunk per closeout.
-**Next**: Measure ordinary closeout time and compare the complete chain with the update step.
+**Context**: Text-first baseline remains active until T31 proves faster/safer closeouts.
+**Next**: Use META-1 closeout timings as the benchmark for T31d dogfooding.
+
+## Paused / Deferred Tasks
+
+### T29: Evaluate Beads and Dolt for Multi-Worktree Memory Bank Coordination
+**Status:** ⏸️ **PAUSED**
+**Context**: Deferred as optional fallback while zero-daemon T31 is built.
+
+### T20 / T30: Database Parser & Regeneration Drift Detection
+**Status:** ⏸️ **PAUSED**
+**Context**: Markdown-to-SQLite round-trip backfill and drift mitigation deprioritized in favor of T28 loss-aware archive import and T31 event-sourced state.
 
 ## Prior Session (2026-09-08)
 
@@ -45,8 +55,8 @@ the candidate store; shared JSONL remains an export.
 
 ## Next Session Focus
 
-1. Run the bounded T29 candidate evaluation without changing production storage.
-2. Continue measuring META-1 closeout timings across ordinary sessions.
+1. Implement T31a: immutable per-event JSON store + `expected_version` conflict checks directly in `mb-cli`.
+2. Implement T31b (`node:sqlite` gitignored index + queries) and T31c (one-way `mb render`), then run T31d 2-worktree tests.
 
 ## System Status
 

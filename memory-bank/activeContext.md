@@ -1,34 +1,35 @@
 # Active Context
 
-*Last Updated: 2026-09-24 15:41:13 IST*
+*Last Updated: 2026-12-11 10:07:17 IST*
 
 ## Current Tasks
-1. **[T29]**: Evaluate Beads and Dolt for Multi-Worktree Memory Bank Coordination (HIGH priority)
+1. **[T31]**: Event-Sourced Memory Bank and Disposable SQLite Index (HIGH priority)
    - Status: 🔄 IN PROGRESS
-   - Current Focus: Candidate research and bounded disposable experiment plan recorded
-   - Boundary: No production storage migration or change to the text-primary workflow
-   - Next: Run the worktree, branch reconciliation, projection, and recovery checks in `implementation-details/beads-dolt-experiment-plan.md`
+   - Current Focus: Architecture plan recorded (`implementation-details/event-sourced-sqlite-index-plan.md`); ready for T31a vertical slice
+   - Boundary: Production Memory Bank remains text-first until T31a–T31d pass worktree testing and 1-week dogfooding
+   - Next: Implement T31a immutable per-event JSON store + `expected_version` checks directly inside `mb-cli`
 
-2. **[T28]**: Event-Backed Memory Bank Coordination (HIGH priority)
+2. **[T29]**: Evaluate Beads and Dolt for Multi-Worktree Memory Bank Coordination (HIGH priority)
+   - Status: ⏸️ PAUSED
+   - Current Focus: Deferred as an optional fallback while T31 (zero-daemon per-event JSON files) is built
+   - Boundary: Revisit only if multi-user SQL branching becomes necessary
+
+3. **[T28]**: Event-Backed Memory Bank Coordination (HIGH priority)
    - Status: ✅ COMPLETED
-   - Current Focus: Experiment closed; production Memory Bank remains text-first
-   - Boundary: Text remains authoritative; no production schema or workflow changes are authorized
+   - Current Focus: Experiment closed; findings promoted into T31
+   - Boundary: Historical record; production remains text-first until T31 is validated
    - Recent Achievement: Imported, projected, round-tripped, and tested concurrent event behavior
-   - Next: Only start a separate, approved migration task if production adoption is wanted
 
-3. **[T20]**: Memory Bank Database Parser (MEDIUM priority)
-   - Status: 🔄 IN PROGRESS
-   - Current Focus: Parser adaptation for cross-project backfill use
-   - Recent Achievement: Parser scripts exist (~1100 lines total in `memory-bank/database/`). `mb workflow`/`mb db workflow` now support record-only and regenerate-only actions, and `mb db sync` provides upgrade path for existing generated projects
-   - Gap: Parsers written for mb-core v6.10 format; need normalization for emoji status, timezone parsing, file modification actions
-   - Recent Achievement: T28a tested the copied ArXivite fixture with a separate loss-aware event importer
-   - Next: Reuse the format findings in a generic parser core when T20 backfill work resumes
+4. **[T20] / [T30]**: Memory Bank Database Parser & Regeneration Drift Detection (MEDIUM/HIGH priority)
+   - Status: ⏸️ PAUSED
+   - Current Focus: Markdown-to-SQLite parser round-tripping and drift detection paused under T31
+   - Recent Achievement: T28a validated loss-aware archive import on the ArXivite fixture, which replaces brittle regex round-tripping for legacy repos
 
-4. **[T13]**: Implement Memory Bank CLI (HIGH priority)
+5. **[T13]**: Implement Memory Bank CLI (HIGH priority)
    - Status: 🔄 IN PROGRESS
-   - Current Focus: Hold steady — CLI hardening complete from Phase E
+   - Current Focus: Shift runtime ownership into `mb-cli` under T31 instead of scaffolding copied `memory-bank/database/` packages
    - Recent Achievement: Fresh-project DB workflow bootstrap and completion paths verified
-   - Next: Add `--skip-regenerate` flag to `mb db workflow` when record-only mode is implemented
+   - Next: Integrate T31a–T31c (`mb record`, `mb index`, `mb query`, `mb render`) directly in `mb-cli`
 
 5. **[T27]**: Publish the Memory Bank CLI to npm (HIGH priority)
    - Status: 🔄 IN PROGRESS
@@ -88,20 +89,17 @@
 - ⬜ Backfill tool adaptation
 
 ## Next Steps
-- Run the bounded T29 evaluation without changing production coordination storage
-- Measure ordinary META-1 closeouts and compare update time with total workflow time
-- Keep T28 findings as a reference; do not alter production coordination storage
-- Keep generated output separate from the copied fixture during experiments
-- Implement record-only mode (`skip_regeneration` flag) in `workflow.js`
-- Adapt T20 parsers for Cloudy workspace format (test case for cross-project backfill)
-- Run the T20 text → DB → text roundtrip when parser work resumes
-- Do not begin a DB-primary or event-primary migration without a separate approved task
+- Start T31a: build immutable per-event JSON store + `expected_version` checks directly in `mb-cli`
+- Build T31b (`node:sqlite` gitignored index + FTS5 queries) and T31c (one-way `mb render` for generated Markdown views)
+- Run T31d: 2-worktree Git concurrency test and 1-week `mb-core` dogfood benchmark against META-1 timings
+- Keep T29 (Beads/Dolt) paused as a fallback and keep T20/T30 Markdown-to-SQLite parser backfill paused
+- Do not migrate the production text-first Memory Bank until T31a–T31d succeed
 
 ## Current Decisions
-1. **T28 is an experiment**; the production Memory Bank remains text-first
-2. **Event files are the candidate portable authority**; SQLite may become a generated local index
-3. **T21 remains completed** and is not reopened by T28
-4. **Text stays primary until an alternative is fully validated**
+1. **T31 is the active database/storage path**: immutable per-event JSON files in Git for structured state, gitignored local `node:sqlite` cache (replacing `sql.js`), runtime owned by `mb-cli`, and untouched Markdown for knowledge docs
+2. **T29 (Beads/Dolt) and T20/T30 (regex backfill & regeneration drift) are paused**: zero-daemon event files avoid server/sync overhead and legacy repos use T28's loss-aware archive import
+3. **T21 and T28 remain completed** historical records
+4. **Text stays primary until T31 dogfooding validates faster, safer closeouts**
 5. **No code changes until design validated** — document first, patch later
 6. **Setup Wizard as Default**: All new projects see wizard first
 7. **Skip Wizard for Existing**: Auto-detect initialized projects, skip to viewer
