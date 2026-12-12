@@ -246,7 +246,7 @@ This directory contains your Memory Bank - a system for maintaining project know
 - Use format: Task ID, title, status, priority
 - Update as work progresses
 
-**.cursorrules** - Development guidelines
+**AGENTS.md** (project root) - Agent instructions and development guidelines
 - Project coding standards
 - Architecture patterns
 - Technology stack details
@@ -277,7 +277,7 @@ memory-bank/
 ├── session_cache.md       # Session tracking
 ├── tasks.md               # Task registry
 ├── techContext.md         # Technical details
-├── .cursorrules           # Development guidelines
+├── integrated-rules-v6.12.md # Canonical Memory Bank rules
 ├── tasks/                 # Individual task files
 ├── sessions/              # Session records
 ├── templates/             # File templates
@@ -299,7 +299,7 @@ When using with an AI assistant:
 
 1. Fill in **projectbrief.md** with your project details
 2. Add your first tasks to **tasks.md**
-3. Define development standards in **.cursorrules**
+3. Define project-specific guidelines in root **AGENTS.md**
 4. If using database: \`cd memory-bank/database && pnpm install && pnpm run parse\`
 5. Start working and update context files as you progress
 `;
@@ -422,52 +422,22 @@ export async function writeSessionCacheFile(filePath) {
 }
 
 /**
- * Write .cursorrules file
+ * Write root AGENTS.md file
  */
-export async function writeCursorrulesFile(filePath) {
-  const content = `# Development Guidelines
+export async function writeAgentsMdFile(filePath) {
+  const content = `# AGENTS.md
 
-## Project Standards
+## Project guide
 
-### Code Style
-- [Add your coding standards]
-- [Formatting preferences]
-- [Naming conventions]
+- [Describe the project's purpose, working directories and source files.]
+- [List verified commands or review steps for common changes.]
+- [Explain local constraints, generated outputs and release procedures.]
 
-### Architecture Patterns
-- [Key patterns used in this project]
-- [Design principles]
-- [Architectural decisions]
+Preserve unrelated work. Check the affected behavior. Commit, push, publish or deploy only with user authorization.
 
-### File Organization
-- [How files are organized]
-- [Module structure]
-- [Naming conventions for files/folders]
+## Memory Bank
 
-### Dependencies
-- [Key dependencies]
-- [Version constraints]
-- [Why each dependency is used]
-
-### Testing Requirements
-- [Testing framework]
-- [Coverage requirements]
-- [Testing conventions]
-
-### Documentation Standards
-- [Comment style]
-- [README requirements]
-- [API documentation format]
-
-### Git Workflow
-- [Branch naming conventions]
-- [Commit message format]
-- [PR review process]
-
-### Important Notes
-- [Project-specific considerations]
-- [Common gotchas]
-- [Best practices for this codebase]
+For ongoing work, consult relevant existing records in memory-bank/ as needed. Missing optional files do not block work. Use memory-bank/integrated-rules-v6.12.md for recordkeeping. Local skills, when installed, live in .agents/skills/.
 `;
   await writeFile(filePath, content, { flag: 'w' });
 }

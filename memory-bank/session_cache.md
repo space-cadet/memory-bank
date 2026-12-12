@@ -1,17 +1,17 @@
 # Session Cache
 
 *Created: 2026-08-14 IST*
-*Last Updated: 2026-12-11 10:07:17 IST*
+*Last Updated: 2026-12-12 18:18:00 IST*
 
-**Started**: 2026-12-11 10:07:17 IST
-**Focus Task**: T31: Event-Sourced Memory Bank and Disposable SQLite Index
-**Session File**: `sessions/2026-12-11-morning.md`
-**Status**: 🔄 T31 architecture plan recorded; ready to implement T31a vertical slice
+**Started**: 2026-12-12 18:18:00 IST
+**Focus Task**: META-1: Memory Bank Update and Maintenance
+**Session File**: `sessions/2026-12-12-evening.md`
+**Status**: 🔄 Unified 46 repos (including `mb-core`) on `AGENTS.md` + `integrated-rules-v6.12.md`, bundled `mb-*`/`mem-*` skills into `mb-cli init`, and archived `med-docs` v1
 
 ## Overview
 
-- Last Session: 2026-12-11
-- Current Period: morning
+- Last Session: 2026-12-12
+- Current Period: evening
 
 ## Active Tasks
 
@@ -22,8 +22,8 @@
 
 ### META-1: Memory Bank Update and Maintenance
 **Status:** 🔄 **IN PROGRESS**
-**Context**: Text-first baseline remains active until T31 proves faster/safer closeouts.
-**Next**: Use META-1 closeout timings as the benchmark for T31d dogfooding.
+**Context**: Standardized 46 repos (including `mb-core`) on root `AGENTS.md` + `memory-bank/integrated-rules-v6.12.md`, removed legacy `.cursorrules`/`CLAUDE.md`/`.clinerules`/`.roo*`/`.windsurf/` files, bundled all 7 `mb-*`/`mem-*` skills into `mb-core/skills/` and `mb-cli init` (`28/28` tests + packed install passing), and archived `med-docs` v1 to `~/code/archive/med-docs`.
+**Next**: Review/commit cross-repo `AGENTS.md` changes and continue using META-1 closeout timings as the T31d benchmark.
 
 ## Paused / Deferred Tasks
 

@@ -19,6 +19,19 @@ const PROTOCOL_FILES = [
   'session-management-workflow.md',
   'memory-bank-update-workflow.md'
 ];
+const SKILLS_CANDIDATE_ROOTS = [
+  path.join(__dirname, '..', '..', 'templates', 'skills'),
+  path.join(__dirname, '..', '..', '..', 'skills')
+];
+const SKILL_DIRS = [
+  'mb-init',
+  'mb-load',
+  'mb-update',
+  'mem-format',
+  'mem-load',
+  'mem-scan',
+  'mem-update'
+];
 const INTEGRATED_RULES_FILE = 'integrated-rules-v6.12.md';
 const INTEGRATED_RULES_CANDIDATE_PATHS = [
   path.join(__dirname, '..', '..', 'memory-bank', INTEGRATED_RULES_FILE),
@@ -50,7 +63,6 @@ const CORE_FILES = [
   'systemPatterns.md',
   'tasks.md',
   'techContext.md',
-  '.cursorrules',
   'README.md'
 ];
 
@@ -149,6 +161,8 @@ function scanExistingContent(targetDir) {
     coreFilesExist: [],
     protocolFilesExist: [],
     templateFilesExist: [],
+    skillsExist: [],
+    agentsMdExists: fs.existsSync(path.join(targetDir, 'AGENTS.md')),
     databaseFilesExist: [],
     databaseScriptsExist: [],
     viewerFilesExist: [],
@@ -194,6 +208,14 @@ function scanExistingContent(targetDir) {
     const filePath = path.join(mbDir, 'protocols', file);
     if (fs.existsSync(filePath)) {
       scan.protocolFilesExist.push(file);
+    }
+  }
+
+  // Check skill directories in .agents/skills/
+  for (const skill of SKILL_DIRS) {
+    const skillPath = path.join(targetDir, '.agents', 'skills', skill, 'SKILL.md');
+    if (fs.existsSync(skillPath)) {
+      scan.skillsExist.push(skill);
     }
   }
 
@@ -243,8 +265,9 @@ function scanExistingContent(targetDir) {
 // Utility: Display scan results and prompt user
 async function promptForSelectiveInit(scan) {
   const components = [
-    { name: 'core', label: 'Core files (tasks.md, session_cache.md, etc.)', exists: scan.coreFilesExist.length },
+    { name: 'core', label: 'Core files (tasks.md, session_cache.md, AGENTS.md, etc.)', exists: scan.coreFilesExist.length + (scan.agentsMdExists ? 1 : 0) },
     { name: 'templates', label: 'Template files', exists: scan.templateFilesExist.length },
+    { name: 'skills', label: 'Agent skills (.agents/skills/mb-* and mem-*)', exists: scan.skillsExist.length },
     { name: 'database', label: 'Database setup and parser scripts', exists: scan.databaseFilesExist.length + scan.databaseScriptsExist.length },
     { name: 'viewer', label: 'Database viewer (server + UI)', exists: scan.viewerFilesExist.length + scan.viewerPublicFilesExist.length }
   ];
@@ -265,6 +288,7 @@ async function promptForSelectiveInit(scan) {
   console.log('  --full           Initialize all components (overwrites existing)');
   console.log('  --core           Initialize only core files');
   console.log('  --templates      Initialize only template files');
+  console.log('  --skills         Initialize only agent skills (.agents/skills/)');
   console.log('  --database       Initialize only database files');
   console.log('  --setup-viewer   Initialize only viewer files');
   console.log('  --skip-existing  Initialize only missing files (default)');
@@ -276,30 +300,33 @@ function determineComponentsToInit(scan, options) {
   const components = {
     core: false,
     templates: false,
+    skills: false,
     database: false,
     viewer: false,
     directories: true
   };
 
   if (options.full) {
-    return { ...components, core: true, templates: true, database: true, viewer: true };
+    return { ...components, core: true, templates: true, skills: true, database: true, viewer: true };
   }
 
-  if (options.core || options.templates || options.database || options.setupViewer) {
+  if (options.core || options.templates || options.skills || options.database || options.setupViewer) {
     if (options.core) components.core = true;
     if (options.templates) components.templates = true;
+    if (options.skills) components.skills = true;
     if (options.database) components.database = true;
     if (options.setupViewer) components.viewer = true;
     return components;
   }
 
   if (!scan.exists || options.skipExisting) {
-    return { ...components, core: true, templates: true, database: true, viewer: true };
+    return { ...components, core: true, templates: true, skills: true, database: true, viewer: true };
   }
 
   const expectedCoreArtifactCount = CORE_FILES.length + 1 + PROTOCOL_FILES.length;
-  components.core = (scan.coreFilesExist.length + scan.protocolFilesExist.length) < expectedCoreArtifactCount;
+  components.core = (scan.coreFilesExist.length + scan.protocolFilesExist.length) < expectedCoreArtifactCount || !scan.agentsMdExists;
   components.templates = scan.templateFilesExist.length < TEMPLATE_FILES.length;
+  components.skills = scan.skillsExist.length < SKILL_DIRS.length;
   components.database = (scan.databaseFilesExist.length + scan.databaseScriptsExist.length) < (DATABASE_FILES.length + PARSER_SCRIPTS.length + WORKFLOW_LIB_FILES.length);
   components.viewer = (scan.viewerFilesExist.length + scan.viewerPublicFilesExist.length) < (VIEWER_FILES.length + VIEWER_PUBLIC_FILES.length);
 
@@ -337,6 +364,7 @@ async function promptForInteractiveSetup(scan, options) {
   const components = {
     core: false,
     templates: false,
+    skills: false,
     database: false,
     setupViewer: false,
     directories: false,
@@ -349,6 +377,7 @@ async function promptForInteractiveSetup(scan, options) {
       components.directories = true;
       components.core = true;
       components.templates = true;
+      components.skills = true;
       break;
     case '2':
       components.directories = true;
@@ -368,6 +397,7 @@ async function promptForInteractiveSetup(scan, options) {
       components.directories = true;
       components.core = true;
       components.templates = true;
+      components.skills = true;
       components.database = true;
       components.setupViewer = true;
       break;
@@ -419,7 +449,7 @@ export async function initCommand(options) {
     Object.assign(options, interactiveComponents);
   }
 
-  if (scan.exists && !options.force && !options.core && !options.templates && !options.database && !options.setupViewer && !options.skipExisting && !options.full && !options.interactive) {
+  if (scan.exists && !options.force && !options.core && !options.templates && !options.skills && !options.database && !options.setupViewer && !options.skipExisting && !options.full && !options.interactive) {
     await promptForSelectiveInit(scan);
     return;
   }
@@ -571,8 +601,9 @@ export async function initCommand(options) {
     let summary = [];
     let targetPaths = new Set([targetDir]);
     
-    if (components.core) summary.push('Core memory bank files');
+    if (components.core) summary.push('Core memory bank files (including AGENTS.md)');
     if (components.templates) summary.push('Template files');
+    if (components.skills) summary.push('Agent skills (.agents/skills/)');
     if (components.database) {
       summary.push('Database setup with SQLite parser scripts');
       targetPaths.add(path.join(targetDir, 'memory-bank', 'database'));
@@ -638,12 +669,17 @@ export async function initCommand(options) {
             await writeProjectBriefFile(filePath);
           } else if (file === 'session_cache.md') {
             await writeSessionCacheFile(filePath);
-          } else if (file === '.cursorrules') {
-            await writeCursorrulesFile(filePath);
           } else {
             await writeEmptyFile(filePath);
           }
         }
+      }
+
+      const agentsMdPath = path.join(targetDir, 'AGENTS.md');
+      const agentsMdExists = fs.existsSync(agentsMdPath);
+      console.log(`  [${agentsMdExists ? '✓' : '+'}] ../AGENTS.md`);
+      if (!options.dryRun && (!agentsMdExists || options.force || options.full)) {
+        await writeAgentsMdFile(agentsMdPath);
       }
 
       const integratedRulesTargetPath = path.join(mbDir, INTEGRATED_RULES_FILE);
@@ -696,6 +732,29 @@ export async function initCommand(options) {
             await writeFile(filePath, content, { flag: 'w' });
           } else {
             console.warn(`  ⚠️  Warning: Source file not found: ${file}`);
+          }
+        }
+      }
+      console.log('');
+    }
+
+    // 3b. Install agent skills (mb-* and mem-*)
+    if (components.skills) {
+      const skillsTargetRoot = path.join(targetDir, '.agents', 'skills');
+      console.log('Agent skills in .agents/skills/:');
+      for (const skill of SKILL_DIRS) {
+        const sourceDir = SKILLS_CANDIDATE_ROOTS
+          .map((root) => path.join(root, skill))
+          .find((candidate) => fs.existsSync(candidate));
+        const targetSkillDir = path.join(skillsTargetRoot, skill);
+        const exists = fs.existsSync(path.join(targetSkillDir, 'SKILL.md'));
+        const status = exists ? '✓' : '+';
+        console.log(`  [${status}] ${skill}/`);
+        if (!options.dryRun && (!exists || options.force || options.full)) {
+          if (sourceDir) {
+            await copyDirectoryRecursive(sourceDir, targetSkillDir);
+          } else {
+            console.warn(`  ⚠️  Warning: Skill source directory not found: ${skill}`);
           }
         }
       }
@@ -989,7 +1048,7 @@ This directory contains your Memory Bank - a system for maintaining project know
 - Use format: Task ID, title, status, priority
 - Update as work progresses
 
-**.cursorrules** - Development guidelines
+**AGENTS.md** (project root) - Agent instructions and development guidelines
 - Project coding standards
 - Architecture patterns
 - Technology stack details
@@ -1020,7 +1079,7 @@ memory-bank/
 ├── session_cache.md       # Session tracking
 ├── tasks.md               # Task registry
 ├── techContext.md         # Technical details
-├── .cursorrules           # Development guidelines
+├── integrated-rules-v6.12.md # Canonical Memory Bank rules
 ├── tasks/                 # Individual task files
 ├── sessions/              # Session records
 ├── templates/             # File templates
@@ -1042,7 +1101,7 @@ When using with an AI assistant:
 
 1. Fill in **projectbrief.md** with your project details
 2. Add your first tasks to **tasks.md**
-3. Define development standards in **.cursorrules**
+3. Define project-specific guidelines in root **AGENTS.md**
 4. If using database: \`cd memory-bank/database && pnpm install && ./run-all.sh\`
 5. Start working and update context files as you progress
 `;
@@ -1155,52 +1214,38 @@ async function writeSessionCacheFile(filePath) {
   await writeFile(filePath, content, { flag: 'w' });
 }
 
-async function writeCursorrulesFile(filePath) {
-  const content = `# Development Guidelines
+async function writeAgentsMdFile(filePath) {
+  const content = `# AGENTS.md
 
-## Project Standards
+## Project guide
 
-### Code Style
-- [Add your coding standards]
-- [Formatting preferences]
-- [Naming conventions]
+- [Describe the project's purpose, working directories and source files.]
+- [List verified commands or review steps for common changes.]
+- [Explain local constraints, generated outputs and release procedures.]
 
-### Architecture Patterns
-- [Key patterns used in this project]
-- [Design principles]
-- [Architectural decisions]
+Preserve unrelated work. Check the affected behavior. Commit, push, publish or deploy only with user authorization.
 
-### File Organization
-- [How files are organized]
-- [Module structure]
-- [Naming conventions for files/folders]
+## Memory Bank
 
-### Dependencies
-- [Key dependencies]
-- [Version constraints]
-- [Why each dependency is used]
-
-### Testing Requirements
-- [Testing framework]
-- [Coverage requirements]
-- [Testing conventions]
-
-### Documentation Standards
-- [Comment style]
-- [README requirements]
-- [API documentation format]
-
-### Git Workflow
-- [Branch naming conventions]
-- [Commit message format]
-- [PR review process]
-
-### Important Notes
-- [Project-specific considerations]
-- [Common gotchas]
-- [Best practices for this codebase]
+For ongoing work, consult relevant existing records in memory-bank/ as needed. Missing optional files do not block work. Use memory-bank/integrated-rules-v6.12.md for recordkeeping. Local skills, when installed, live in .agents/skills/.
 `;
   await writeFile(filePath, content, { flag: 'w' });
+}
+
+async function copyDirectoryRecursive(srcDir, destDir) {
+  await mkdir(destDir, { recursive: true });
+  const entries = fs.readdirSync(srcDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.name === '.DS_Store') continue;
+    const srcPath = path.join(srcDir, entry.name);
+    const destPath = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      await copyDirectoryRecursive(srcPath, destPath);
+    } else {
+      const content = fs.readFileSync(srcPath);
+      await writeFile(destPath, content, { flag: 'w' });
+    }
+  }
 }
 
 // Helper: Create empty files

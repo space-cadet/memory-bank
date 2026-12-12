@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mem Load"
+  short_description: "Global workflow for loading memory bank files based on recent activity and context"
+  default_prompt: "Use $mem-load."

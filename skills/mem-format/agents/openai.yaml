@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mem Format"
+  short_description: "Memory Bank Template Compliance Cleaner Workflow"
+  default_prompt: "Use $mem-format."

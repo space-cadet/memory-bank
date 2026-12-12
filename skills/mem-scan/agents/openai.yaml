@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mem Scan"
+  short_description: "Global Memory Bank Deep Scan and Task Analysis Workflow"
+  default_prompt: "Use $mem-scan."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mem Update"
+  short_description: "Memory Bank Update Workflow"
+  default_prompt: "Use $mem-update."

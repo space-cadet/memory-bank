@@ -37,8 +37,12 @@ try {
 
   const mb = join(consumerDir, 'node_modules', '.bin', 'mb');
   runMb(mb, ['init', '--full']);
+  assert.ok(existsSync(join(consumerDir, 'AGENTS.md')));
+  assert.ok(!existsSync(join(consumerDir, 'memory-bank', '.cursorrules')));
   assert.ok(existsSync(join(consumerDir, 'memory-bank', 'integrated-rules-v6.12.md')));
   assert.ok(existsSync(join(consumerDir, 'memory-bank', 'protocols', 'memory-bank-update-workflow.md')));
+  assert.ok(existsSync(join(consumerDir, '.agents', 'skills', 'mb-load', 'SKILL.md')));
+  assert.ok(existsSync(join(consumerDir, '.agents', 'skills', 'mem-update', 'SKILL.md')));
 
   const databaseDir = join(consumerDir, 'memory-bank', 'database');
   const databasePath = join(databaseDir, 'memory_bank.db');

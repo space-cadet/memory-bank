@@ -1,6 +1,6 @@
 # Active Context
 
-*Last Updated: 2026-12-11 10:07:17 IST*
+*Last Updated: 2026-12-12 18:18:00 IST*
 
 ## Current Tasks
 1. **[T31]**: Event-Sourced Memory Bank and Disposable SQLite Index (HIGH priority)
@@ -39,9 +39,9 @@
 
 6. **[META-1]**: Memory Bank Update and Maintenance (HIGH priority)
    - Status: 🔄 IN PROGRESS
-   - Current Focus: Fast text-primary closeout workflow and focused edit-chunk validation
-   - Recent Achievement: Global and repository workflows aligned; routine updates now use targeted discovery
-   - Next: Benchmark ordinary closeouts and compare total chain time with update time
+   - Current Focus: Unified `AGENTS.md` + `integrated-rules-v6.12.md` standard, bundled `mb-*`/`mem-*` skills in `mb-cli init`, and fast text-primary closeout workflow
+   - Recent Achievement: Standardized 46 repos (including `mb-core`) on root `AGENTS.md` + `memory-bank/integrated-rules-v6.12.md`, bundled 7 `mb-*`/`mem-*` skills into `mb-cli init` (`28/28` tests + packed install passing), and archived `med-docs` v1 to `~/code/archive/med-docs`
+   - Next: Review and commit unified `AGENTS.md` changes across repos; benchmark ordinary closeouts against T31d dogfooding
 
 7. **[T25]**: Standalone Node Package (Browser-First) (HIGH priority)
    - Status: ✅ COMPLETED

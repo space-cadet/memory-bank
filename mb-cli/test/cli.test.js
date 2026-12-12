@@ -28,10 +28,25 @@ test('initializes core Markdown files in a clean project', () => {
   try {
     const result = runCli(['init', '--core'], project, 'yes\n');
     assert.equal(result.status, 0, result.stderr);
-  assert.ok(existsSync(join(project, 'memory-bank', 'tasks.md')));
-  assert.ok(existsSync(join(project, 'memory-bank', 'session_cache.md')));
-  assert.ok(existsSync(join(project, 'memory-bank', 'integrated-rules-v6.12.md')));
-  assert.ok(existsSync(join(project, 'memory-bank', 'protocols', 'memory-bank-update-workflow.md')));
+    assert.ok(existsSync(join(project, 'AGENTS.md')));
+    assert.ok(!existsSync(join(project, 'memory-bank', '.cursorrules')));
+    assert.ok(existsSync(join(project, 'memory-bank', 'tasks.md')));
+    assert.ok(existsSync(join(project, 'memory-bank', 'session_cache.md')));
+    assert.ok(existsSync(join(project, 'memory-bank', 'integrated-rules-v6.12.md')));
+    assert.ok(existsSync(join(project, 'memory-bank', 'protocols', 'memory-bank-update-workflow.md')));
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
+test('initializes bundled mb-* and mem-* agent skills in a clean project', () => {
+  const project = mkdtempSync(join(tmpdir(), 'memory-bank-cli-skills-test-'));
+  try {
+    const result = runCli(['init', '--skills'], project, 'yes\n');
+    assert.equal(result.status, 0, result.stderr);
+    for (const skill of ['mb-init', 'mb-load', 'mb-update', 'mem-format', 'mem-load', 'mem-scan', 'mem-update']) {
+      assert.ok(existsSync(join(project, '.agents', 'skills', skill, 'SKILL.md')), `missing skill ${skill}`);
+    }
   } finally {
     rmSync(project, { recursive: true, force: true });
   }
@@ -64,5 +79,8 @@ test('published artifact excludes repository-only files', () => {
   assert.ok(!paths.some((path) => path.endsWith('.db')));
   assert.ok(paths.includes('memory-bank/integrated-rules-v6.12.md'));
   assert.ok(paths.includes('memory-bank/protocols/memory-bank-update-workflow.md'));
+  assert.ok(paths.includes('templates/skills/mb-init/SKILL.md'));
+  assert.ok(paths.includes('templates/skills/mem-update/SKILL.md'));
+  assert.ok(!paths.some((path) => path.endsWith('.cursorrules')));
   assert.ok(!paths.some((path) => path.startsWith('memory-bank/') && !path.startsWith('memory-bank/protocols/') && path !== 'memory-bank/integrated-rules-v6.12.md'));
 });

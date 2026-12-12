@@ -1,7 +1,7 @@
 # META-1: Memory Bank Update and Maintenance
 
 *Created: 2025-11-13*
-*Last Updated: 2026-09-24 15:41:13 IST*
+*Last Updated: 2026-12-12 18:18:00 IST*
 
 **Status**: 🔄 **IN_PROGRESS**
 **Priority**: high
@@ -9,6 +9,14 @@
 ## Details
 
 [Details](tasks/META-1.md)
+
+## 2026-12-12: Unify agent instructions on `AGENTS.md` and bundle `mb-*`/`mem-*` skills
+
+- Standardized the project instruction framework on a single root `AGENTS.md` plus a self-contained `memory-bank/integrated-rules-v6.12.md` in each repository, replacing legacy tool-specific files (`.cursorrules`, `.clinerules`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.windsurf/`, `.roo/`, `.roomodes`, `.claude/`, `.specify/`, `.crush/`, `.commandcode/`).
+- Cleaned up `mb-core` itself (added root `AGENTS.md` and `memory-bank/integrated-rules-v6.12.md`, removed legacy `.cursorrules`, `.roomodes`, `.roo/`, and `CLAUDE.md` files).
+- Bundled all seven `mb-*` and `mem-*` skills (`mb-init`, `mb-load`, `mb-update`, `mem-format`, `mem-load`, `mem-scan`, `mem-update`) into `skills/` and `mb-cli/templates/skills/`, and updated `mb init` (`--core`, `--skills`, `--full`, default) to generate root `AGENTS.md` and install `.agents/skills/` instead of `.cursorrules`.
+- Verified `mb-cli` with `npm test` (`28/28` passing) and `npm run test:packed` (tarball install + `mb init --full` passing).
+- Audited and rolled out the unified `AGENTS.md` + `memory-bank/integrated-rules-v6.12.md` layout across **46 repositories** total (`mb-core` + 45 personal repos across `~/code/`), migrating real project rules before deleting legacy files; archived superseded `med-docs` v1 to `~/code/archive/med-docs`. Left `agents/*` workspaces and `process-monitor` deferred. Changes left uncommitted across repos for user review.
 
 ## 2026-09-24: Faster text-primary closeout
 

@@ -21,7 +21,7 @@ This directory contains your Memory Bank - a system for maintaining project know
 - Use format: Task ID, title, status, priority
 - Update as work progresses
 
-**.cursorrules** - Development guidelines
+**AGENTS.md** (project root) - Development guidelines and agent instructions
 - Project coding standards
 - Architecture patterns
 - Technology stack details
@@ -52,7 +52,7 @@ memory-bank/
 ├── session_cache.md       # Session tracking
 ├── tasks.md               # Task registry
 ├── techContext.md         # Technical details
-├── .cursorrules           # Development guidelines
+├── integrated-rules-v6.12.md # Canonical Memory Bank rules
 ├── tasks/                 # Individual task files
 ├── sessions/              # Session records
 ├── templates/             # File templates
@@ -74,6 +74,6 @@ When using with an AI assistant:
 
 1. Fill in **projectbrief.md** with your project details
 2. Add your first tasks to **tasks.md**
-3. Define development standards in **.cursorrules**
+3. Define development standards in root **AGENTS.md**
 4. If using database: `cd memory-bank/database && pnpm install && ./run-all.sh`
 5. Start working and update context files as you progress

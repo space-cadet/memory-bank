@@ -27,8 +27,9 @@ program
   .option('-f, --force', 'Override all existing files')
   .option('-d, --dry-run', 'Show what would be created without making any changes')
   .option('--full', 'Initialize all components (equivalent to --force)')
-  .option('--core', 'Initialize only core files (tasks.md, session_cache.md, etc.)')
+  .option('--core', 'Initialize only core files (tasks.md, session_cache.md, AGENTS.md, etc.)')
   .option('--templates', 'Initialize only template files')
+  .option('--skills', 'Initialize only agent skills (.agents/skills/mb-* and mem-*)')
   .option('--database', 'Initialize only database files and migration scripts')
   .option('--setup-viewer', 'Initialize only viewer files (server + UI)')
   .option('--skip-existing', 'Initialize only missing files (default behavior)')
@@ -50,8 +51,9 @@ When a memory bank already exists:
   - With --interactive: Interactive menu to choose what to do
   
 Components:
-  core: Essential memory bank files (tasks.md, projectbrief.md, etc.)
+  core: Essential memory bank files (tasks.md, projectbrief.md, AGENTS.md, etc.)
   templates: File templates in memory-bank/templates/
+  skills: Agent skills (mb-* and mem-*) in .agents/skills/
   database: SQLite setup, database files, and parser scripts
   viewer: Web viewer server and UI files
   
