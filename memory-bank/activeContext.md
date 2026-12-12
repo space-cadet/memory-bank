@@ -1,13 +1,13 @@
 # Active Context
 
-*Last Updated: 2026-12-12 18:18:00 IST*
+*Last Updated: 2026-12-12 23:40:00 IST*
 
 ## Current Tasks
 1. **[T31]**: Event-Sourced Memory Bank and Disposable SQLite Index (HIGH priority)
    - Status: 🔄 IN PROGRESS
-   - Current Focus: Architecture plan recorded (`implementation-details/event-sourced-sqlite-index-plan.md`); ready for T31a vertical slice
-   - Boundary: Production Memory Bank remains text-first until T31a–T31d pass worktree testing and 1-week dogfooding
-   - Next: Implement T31a immutable per-event JSON store + `expected_version` checks directly inside `mb-cli`
+   - Current Focus: T31 polish + EBS hardening sprint complete (`36/36` tests + packed install passing): `mb close`, `mb resolve` (`conflict.resolved`), `mb doctor`, write-time validation, `mb handoff`, `mb record --from-git`, live-doc FTS5, and portable `mb-*` skills
+   - Boundary: Production Memory Bank remains text-first and npm deployment untouched until parallel dogfooding (`super-chat`, `soc_physics`) completes
+   - Next: Dogfood `mb close` / `mb doctor` across `super-chat` and `soc_physics`, benchmark closeouts against META-1, and decide on optional `depends_on` or local `npm link`
 
 2. **[T29]**: Evaluate Beads and Dolt for Multi-Worktree Memory Bank Coordination (HIGH priority)
    - Status: ⏸️ PAUSED
@@ -89,11 +89,10 @@
 - ⬜ Backfill tool adaptation
 
 ## Next Steps
-- Start T31a: build immutable per-event JSON store + `expected_version` checks directly in `mb-cli`
-- Build T31b (`node:sqlite` gitignored index + FTS5 queries) and T31c (one-way `mb render` for generated Markdown views)
-- Run T31d: 2-worktree Git concurrency test and 1-week `mb-core` dogfood benchmark against META-1 timings
+- Dogfood `mb close`, `mb resolve`, `mb doctor`, and live-doc FTS5 in `super-chat` and `soc_physics` and benchmark closeouts against the META-1 text-only baseline
+- Review/commit pending `mb-core` + cross-repo `AGENTS.md` changes (and optionally `npm link` `mb-cli` locally) before any npm release (`T27`)
 - Keep T29 (Beads/Dolt) paused as a fallback and keep T20/T30 Markdown-to-SQLite parser backfill paused
-- Do not migrate the production text-first Memory Bank until T31a–T31d succeed
+- Do not migrate the production text-first Memory Bank or publish to npm until T31d dogfooding succeeds
 
 ## Current Decisions
 1. **T31 is the active database/storage path**: immutable per-event JSON files in Git for structured state, gitignored local `node:sqlite` cache (replacing `sql.js`), runtime owned by `mb-cli`, and untouched Markdown for knowledge docs

@@ -7,6 +7,11 @@ import { dbCommand } from './commands/db.js';
 import { taskCommand } from './commands/task.js';
 import { sessionCommand } from './commands/session.js';
 import { updateCommandExport } from './commands/update.js';
+import { eventCommand } from './commands/event.js';
+import { indexCommand } from './commands/index-cmd.js';
+import { renderCommand } from './commands/render.js';
+import { importCommand } from './commands/import.js';
+import { doctorCommand } from './commands/doctor.js';
 
 import { workflowCommandStandalone } from './commands/db.js';
 
@@ -75,6 +80,21 @@ sessionCommand(program);
 
 // Register update command
 updateCommandExport(program);
+
+// Register T31 event store commands (event, record, handoff, close, resolve)
+eventCommand(program);
+
+// Register T31b local node:sqlite index commands (index, query, status)
+indexCommand(program);
+
+// Register T31c one-way Markdown renderer (render)
+renderCommand(program);
+
+// Register T31 loss-aware archive importer (import)
+importCommand(program);
+
+// Register T31 health check command (doctor)
+doctorCommand(program);
 
 // Register workflow command (top-level alias for db workflow)
 program

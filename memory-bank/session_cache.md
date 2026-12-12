@@ -1,12 +1,12 @@
 # Session Cache
 
 *Created: 2026-08-14 IST*
-*Last Updated: 2026-12-12 18:18:00 IST*
+*Last Updated: 2026-12-12 23:40:00 IST*
 
 **Started**: 2026-12-12 18:18:00 IST
-**Focus Task**: META-1: Memory Bank Update and Maintenance
+**Focus Task**: T31: Event-Sourced Memory Bank and Disposable SQLite Index
 **Session File**: `sessions/2026-12-12-evening.md`
-**Status**: 🔄 Unified 46 repos (including `mb-core`) on `AGENTS.md` + `integrated-rules-v6.12.md`, bundled `mb-*`/`mem-*` skills into `mb-cli init`, and archived `med-docs` v1
+**Status**: 🔄 Completed EBS hardening sprint (`mb close`, `mb resolve`, `mb doctor`, write-time validation; `36/36` tests + packed install passing)
 
 ## Overview
 
@@ -17,8 +17,8 @@
 
 ### T31: Event-Sourced Memory Bank and Disposable SQLite Index
 **Status:** 🔄 **IN PROGRESS**
-**Context**: Four architectural cuts recorded in `implementation-details/event-sourced-sqlite-index-plan.md` (event files as structured authority, gitignored `node:sqlite` cache, `mb-cli`-owned runtime, one-way Markdown views). Production stays text-first until dogfooded.
-**Next**: Start T31a by promoting T28's event store/state logic into `mb-cli` with `expected_version` checks.
+**Context**: Completed both the pilot polish pass and EBS hardening sprint (`36/36` CLI tests + `pack:check` + `test:packed` passing): write-time canonical validation, immutable `conflict.resolved` + `mb resolve`, one-command `mb close` (record + handoff + index + safe render), `mb doctor` health checks (`--strict`), metadata-only binary import, live-doc FTS5, and portable `mb-*` skills synced into `mb-cli/templates/skills/` and `~/.agents/skills/`.
+**Next**: Dogfood `mb close` and `mb doctor` across `super-chat` and `soc_physics`, measure closeout timings against META-1, and commit pending `mb-core` changes before any production migration or npm release.
 
 ### META-1: Memory Bank Update and Maintenance
 **Status:** 🔄 **IN PROGRESS**
@@ -55,8 +55,8 @@ the candidate store; shared JSONL remains an export.
 
 ## Next Session Focus
 
-1. Implement T31a: immutable per-event JSON store + `expected_version` conflict checks directly in `mb-cli`.
-2. Implement T31b (`node:sqlite` gitignored index + queries) and T31c (one-way `mb render`), then run T31d 2-worktree tests.
+1. Dogfood `mb close`, `mb resolve`, `mb doctor`, and live-doc FTS5 in `super-chat` and `soc_physics` and compare closeout timings against META-1.
+2. Review/commit pending `mb-core` T31 + `AGENTS.md` changes (and consider `depends_on` / local `npm link`) before any production migration or npm release.
 
 ## System Status
 

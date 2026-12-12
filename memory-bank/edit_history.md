@@ -1,10 +1,72 @@
 # Edit History
 
-*Last Updated: 2026-12-12 18:18:00 IST*
+*Last Updated: 2026-12-13 01:20:00 IST*
 
 ---
 
 ## 2026-12-12
+
+#### 23:40:00 IST - T31: Add mb close, mb resolve, mb doctor, and write-time validation
+- Created `mb-cli/src/lib/event-validators.js` - Enforced canonical task statuses, priorities, and session periods before writing immutable events
+- Modified `mb-cli/src/lib/event-state.js` - Added `conflict.resolved` event replay and `parseStateKey()` to clear targeted conflicts without hiding future ones
+- Modified `mb-cli/src/lib/event-renderer.js` - Exported `buildRenderedViews()` and tagged hand-maintained overwrite errors with `E_HAND_MAINTAINED`
+- Modified `mb-cli/src/lib/sqlite-index.js` - Added read-only `checkIndexFreshness()` helper for `mb doctor`
+- Created `mb-cli/src/lib/event-doctor.js` - Implemented read-only checks for event JSON/schema integrity, active conflicts, `.gitignore` coverage, index freshness, and rendered view drift
+- Created `mb-cli/src/commands/doctor.js` - Added `mb doctor` CLI command with `--strict` and `--json` support
+- Modified `mb-cli/src/commands/event.js` - Added write-time validation, one-command `mb close` (record + handoff + index + safe render), and `mb resolve` (`--keep-current`, `--accept-attempted`, `--value`)
+- Modified `mb-cli/src/index.js` - Registered `doctor` command and updated T31 command comments
+- Modified `skills/mb-init/SKILL.md` - Updated verification step to use `mb doctor`
+- Modified `skills/mb-load/SKILL.md` - Documented `mb resolve` and `mb doctor` for conflict handling and store diagnostics
+- Modified `skills/mb-update/SKILL.md` - Made `mb close` the primary one-command closeout and documented `mb resolve` and `mb doctor`
+- Modified `mb-cli/templates/skills/mb-init/SKILL.md` - Synced bundled `mb-init` template
+- Modified `mb-cli/templates/skills/mb-load/SKILL.md` - Synced bundled `mb-load` template
+- Modified `mb-cli/templates/skills/mb-update/SKILL.md` - Synced bundled `mb-update` template
+- Modified `mb-cli/test/t31d-worktree.test.js` - Extended 2-worktree conflict test with `mb resolve --accept-attempted --render` and `mb doctor --strict`
+- Created `mb-cli/test/t31g-close-resolve-doctor.test.js` - Added unit and CLI tests for write-time validation, `mb close`, `mb resolve`, and `mb doctor` (`36/36` tests passing)
+- Modified `memory-bank/implementation-details/event-sourced-sqlite-index-plan.md` - Documented EBS hardening sprint (`mb close`, `mb resolve`, `mb doctor`, validation) and verification
+- Modified `memory-bank/tasks/T31.md` - Updated related files and logged hardening sprint progress
+- Modified `memory-bank/activeContext.md` - Updated T31 status and next steps after hardening sprint
+- Modified `memory-bank/session_cache.md` - Updated live T31 context and next session focus
+- Modified `memory-bank/sessions/2026-12-12-evening.md` - Appended T31 hardening sprint entry
+- Created `memory-bank/edits/2026-12-12/234000-T31-close-resolve-doctor.md` - Added canonical edit chunk for EBS hardening sprint
+- Modified `memory-bank/edit_history.md` - Refreshed generated edit history view with 2026-12-12 META-1 and T31 chunks
+
+#### 22:04:00 IST - T31: Implement pilot polish pass, session handoff, and live-doc FTS5
+- Modified `mb-cli/src/lib/event-import.js` - Replaced base64 binary payloads with metadata/size/sha256, skipped `database/` by default, added `--exclude` support, and fixed `normalizeStatus()` precedence and partial-phase handling
+- Modified `mb-cli/src/commands/import.js` - Exposed `--exclude <list>` option on `mb import`
+- Modified `mb-cli/src/lib/event-renderer.js` - Added atomic per-file `GENERATED_HEADER` overwrite protection, `session.handoff` rendering, Active/Paused/Cancelled task grouping, and newest-first `edit_history.md` ordering
+- Modified `mb-cli/src/commands/render.js` - Added `-f, --force` flag for explicit overwrite override on `mb render`
+- Modified `mb-cli/src/commands/event.js` - Added `mb handoff` (`session.handoff` events) and `--from-git` changed-file capture on `mb record`
+- Modified `mb-cli/src/lib/sqlite-index.js` - Upgraded index schema to v2 with `handoffs` table, live Markdown knowledge-doc indexing superseding stale archives, and `source`/`source_path` FTS5 metadata
+- Modified `mb-cli/src/commands/index-cmd.js` - Displayed live-doc counts, FTS5 hit origins, and `latestHandoff` summary in `mb index`, `mb query`, and `mb status`
+- Modified `mb-cli/src/index.js` - Updated T31 command registration comments
+- Modified `skills/mb-init/SKILL.md` - Replaced hardcoded local CLI path with portable resolution and documented binary/render safety
+- Modified `skills/mb-load/SKILL.md` - Replaced hardcoded CLI path and documented `latestHandoff` and live-vs-archive FTS5 resolution
+- Modified `skills/mb-update/SKILL.md` - Replaced hardcoded CLI path and documented `mb handoff`, `--from-git`, and render safety
+- Modified `mb-cli/templates/skills/mb-init/SKILL.md` - Synced bundled `mb-init` template with `skills/mb-init/SKILL.md`
+- Modified `mb-cli/templates/skills/mb-load/SKILL.md` - Synced bundled `mb-load` template with `skills/mb-load/SKILL.md`
+- Modified `mb-cli/templates/skills/mb-update/SKILL.md` - Synced bundled `mb-update` template with `skills/mb-update/SKILL.md`
+- Modified `mb-cli/test/t31a-event-store.test.js` - Added test for `mb record --from-git` file capture and cache exclusion
+- Modified `mb-cli/test/t31b-sqlite-index.test.js` - Added test for `mb handoff` status/FTS and live Markdown superseding stale archives in parallel mode
+- Modified `mb-cli/test/t31c-render.test.js` - Added test for render overwrite guard, handoff focus preservation, task grouping, and newest-first edit history
+- Modified `mb-cli/test/t31e-import.test.js` - Added test for metadata-only binary import, default `database/` skip, `--exclude`, and `normalizeStatus()` edge cases
+- Modified `memory-bank/implementation-details/event-sourced-sqlite-index-plan.md` - Documented `super-chat`/`soc_physics` pilot review and T31 polish pass (`32/32` tests + packed install passing)
+- Modified `memory-bank/tasks/T31.md` - Logged T31 polish pass progress and verification results
+- Modified `memory-bank/activeContext.md` - Updated T31 current focus and next steps
+- Modified `memory-bank/session_cache.md` - Updated T31 live context and next session focus
+- Modified `memory-bank/sessions/2026-12-12-evening.md` - Appended T31 polish pass summary
+- Created `memory-bank/edits/2026-12-12/220400-T31-polish-handoff-live-fts.md` - Added canonical edit chunk for T31 polish pass
+
+#### 21:01:33 IST - META-1: Scope shared rules to records and tailor project guidance
+- Modified `AGENTS.md` - Clarified rule distribution and package checks across the 46-project rollout
+- Modified `integrated-rules-v6.12.md` - Narrowed shared guidance to recordkeeping and removed redundant approvals
+- Modified `memory-bank/integrated-rules-v6.12.md` - Mirrored canonical rules
+- Modified `mb-cli/memory-bank/integrated-rules-v6.12.md` - Updated packaged rules
+- Modified `skills/mb-text-workflow/references/integrated-rules-v6.12.md` - Updated text workflow reference
+- Modified `skills/mb-db-workflow/references/integrated-rules-v6.12.md` - Updated database workflow reference
+- Modified `mb-cli/src/commands/init.js` - Generated project guidance with optional context loading
+- Modified `mb-cli/src/lib/writers.js` - Aligned the alternate guide writer
+- Updated `memory-bank/sessions/2026-12-12-evening.md` - Recorded cross-project verification
 
 #### 18:18:00 IST - META-1: Unify agent instructions on AGENTS.md and bundle mb/mem skills in mb-cli
 - Created `AGENTS.md` - Added unified root agent guide for `mb-core` consolidating commands, rules, and skill layout
@@ -40,7 +102,43 @@
 - Created `memory-bank/edits/2026-12-12/181800-META-1-agents-md-and-skills-unification.md` - Added canonical edit chunk for this closeout
 - Modified `memory-bank/edit_history.md` - Refreshed generated history view with the 2026-12-12 META-1 entry
 
+#### 16:43:07 IST - T31: Record super-chat parallel dogfood setup and CLI findings
+- Modified `memory-bank/tasks/T31.md` - Recorded `super-chat` parallel dogfood trial status and five surfaced CLI findings under T31d
+- Modified `memory-bank/implementation-details/event-sourced-sqlite-index-plan.md` - Documented `super-chat` import/index metrics and five concrete polish items (binary payload bloat, `mb render` overwrite guard, `normalizeStatus()` ordering, cancelled-task filter, and empty post-import `edit_history.md`)
+- Created `memory-bank/sessions/2026-12-12-afternoon.md` - Recorded the `super-chat` parallel onboarding session, decisions, and next steps
+- Modified `memory-bank/session_cache.md` - Linked `sessions/2026-12-12-afternoon.md` and updated T31d dogfood context and next focus
+- Modified `memory-bank/activeContext.md` - Updated T31 dogfood focus and queued polish items in next steps
+- Created `memory-bank/edits/2026-12-12/164307-T31-super-chat-dogfood-findings.md` - Added the canonical edit chunk for this documentation closeout
+- Modified `memory-bank/edit_history.md` - Refreshed the generated history view with the 2026-12-12 T31 entry
+
 ## 2026-12-11
+
+#### 11:56:47 IST - T31: Implement local T31 event-sourced CLI, importer, root resolver, and concurrency validation
+- Created `mb-cli/src/lib/event-store.js` - Implemented sortable Crockford event IDs, atomic immutable event writes, and bounded-concurrency batch reads
+- Created `mb-cli/src/lib/event-state.js` - Implemented deterministic state replay, version lookup, and `expected_version` conflict reporting
+- Created `mb-cli/src/lib/sqlite-index.js` - Implemented lazy-imported `node:sqlite` WAL cache, document indexing, and FTS5 snippet search
+- Created `mb-cli/src/lib/event-renderer.js` - Implemented deterministic one-way Markdown rendering for `tasks.md`, `session_cache.md`, and `edit_history.md`
+- Created `mb-cli/src/lib/event-import.js` - Implemented loss-aware Markdown archive import with normalized task seeding and idempotent re-runs
+- Created `mb-cli/src/lib/root-resolver.js` - Implemented Git-bounded upward `memory-bank/` discovery for repos and worktrees without ancestor escape
+- Created `mb-cli/src/commands/event.js` - Added `mb event add` and `mb record` CLI commands with optimistic concurrency and `--create` guard
+- Created `mb-cli/src/commands/index-cmd.js` - Added `mb index`, `mb query`, and `mb status` CLI commands
+- Created `mb-cli/src/commands/render.js` - Added `mb render` CLI command
+- Created `mb-cli/src/commands/import.js` - Added `mb import` CLI command defaulting to in-place with pre-prompt validation and confirmation prompt
+- Modified `mb-cli/src/lib/prompts.js` - Extracted reusable `confirmPrompt()` helper
+- Modified `mb-cli/src/index.js` - Registered `event`, `record`, `index`, `query`, `status`, `render`, and `import` commands
+- Created `mb-cli/test/t31a-event-store.test.js` - Added T31a event store and optimistic concurrency tests
+- Created `mb-cli/test/t31b-sqlite-index.test.js` - Added T31b `node:sqlite` rebuild, FTS5 search, and conflict tests
+- Created `mb-cli/test/t31c-render.test.js` - Added T31c deterministic rendering and knowledge-doc preservation tests
+- Created `mb-cli/test/t31d-worktree.test.js` - Added T31d 2-worktree Git independent merge and same-field conflict tests
+- Created `mb-cli/test/t31e-import.test.js` - Added loss-aware in-place/external import, prompt, and idempotency tests
+- Created `mb-cli/test/t31f-root-resolver.test.js` - Added Git subdirectory, `.git` boundary, non-Git folder, and worktree root-resolver tests
+- Modified `memory-bank/tasks/T31.md` - Checked off T31a–T31c and recorded T31d worktree/ArXivite benchmark progress
+- Modified `memory-bank/implementation-details/event-sourced-sqlite-index-plan.md` - Documented implemented CLI modules, root-discovery rules, and benchmark measurements
+- Modified `memory-bank/sessions/2026-12-11-morning.md` - Recorded implementation, verification results, decisions, and next steps
+- Modified `memory-bank/activeContext.md` - Updated T31 status and dogfooding next steps
+- Modified `memory-bank/session_cache.md` - Updated T31 live context and next session focus
+- Created `memory-bank/edits/2026-12-11/115647-T31-vertical-slice-and-validation.md` - Added the canonical edit chunk for this closeout
+- Modified `memory-bank/edit_history.md` - Refreshed the generated history view
 
 #### 10:07:17 IST - T31: Record event-sourced Memory Bank and disposable SQLite index plan
 - Created `memory-bank/tasks/T31.md` - Opened T31 with subtasks T31a–T31e for event-sourced state and disposable `node:sqlite` indexing inside `mb-cli`

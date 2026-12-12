@@ -114,15 +114,20 @@ export async function promptForInteractiveSetup(scan, options) {
  * Confirm initialization
  */
 export async function confirmInitialization() {
+  return confirmPrompt('Proceed with initialization? (yes/no): ');
+}
+
+export async function confirmPrompt(promptText, { stream = process.stdout } = {}) {
   const rl = readline.createInterface({
     input: process.stdin,
-    output: process.stdout
+    output: stream
   });
 
   const confirmed = await new Promise((resolve) => {
-    rl.question('Proceed with initialization? (yes/no): ', (answer) => {
+    rl.question(promptText, (answer) => {
       rl.close();
-      resolve(answer.toLowerCase() === 'yes' || answer.toLowerCase() === 'y');
+      const normalized = answer.trim().toLowerCase();
+      resolve(normalized === 'yes' || normalized === 'y');
     });
   });
 
