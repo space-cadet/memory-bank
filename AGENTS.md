@@ -9,7 +9,7 @@ Keep the root rules, memory-bank copy, mb-cli/memory-bank copy and workflow refe
 - **Text-first Memory Bank** with Markdown files as the authoritative project knowledge store (`memory-bank/`).
 - **T31 Event-Sourced CLI** (`mb-cli/`) supporting immutable event logs (`events/`), a disposable `node:sqlite` FTS5 index, and deterministic one-way Markdown rendering.
 - **Canonical Rules & Protocols**: `integrated-rules-v6.12.md` (mirrored in `memory-bank/integrated-rules-v6.12.md` and bundled in `mb-cli`).
-- **Agent Skills** (`skills/` and `mb-cli/templates/skills/`): `mb-init`, `mb-load`, `mb-update`, `mem-load`, `mem-update`, `mem-format`, `mem-scan`, plus `mb-text-workflow` and `mb-db-workflow`.
+- **Agent Skills** (`skills/` and `mb-cli/templates/skills/`): `mb-init`, `mb-load`, `mb-update`, `mb-scan`, `mb-docs`, `mem-load`, `mem-update`, `mem-format`, `mem-scan`, plus `mb-text-workflow` and `mb-db-workflow`.
 
 ## Essential Commands
 

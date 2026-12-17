@@ -44,7 +44,7 @@ test('initializes bundled mb-* and mem-* agent skills in a clean project', () =>
   try {
     const result = runCli(['init', '--skills'], project, 'yes\n');
     assert.equal(result.status, 0, result.stderr);
-    for (const skill of ['mb-init', 'mb-load', 'mb-update', 'mem-format', 'mem-load', 'mem-scan', 'mem-update']) {
+    for (const skill of ['mb-docs', 'mb-init', 'mb-load', 'mb-scan', 'mb-update', 'mem-format', 'mem-load', 'mem-scan', 'mem-update']) {
       assert.ok(existsSync(join(project, '.agents', 'skills', skill, 'SKILL.md')), `missing skill ${skill}`);
     }
   } finally {
@@ -79,7 +79,9 @@ test('published artifact excludes repository-only files', () => {
   assert.ok(!paths.some((path) => path.endsWith('.db')));
   assert.ok(paths.includes('memory-bank/integrated-rules-v6.12.md'));
   assert.ok(paths.includes('memory-bank/protocols/memory-bank-update-workflow.md'));
+  assert.ok(paths.includes('templates/skills/mb-docs/SKILL.md'));
   assert.ok(paths.includes('templates/skills/mb-init/SKILL.md'));
+  assert.ok(paths.includes('templates/skills/mb-scan/SKILL.md'));
   assert.ok(paths.includes('templates/skills/mem-update/SKILL.md'));
   assert.ok(!paths.some((path) => path.endsWith('.cursorrules')));
   assert.ok(!paths.some((path) => path.startsWith('memory-bank/') && !path.startsWith('memory-bank/protocols/') && path !== 'memory-bank/integrated-rules-v6.12.md'));

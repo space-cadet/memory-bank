@@ -233,18 +233,26 @@ export async function runDoctor({ root, outDir, dbPath }) {
     }
   }
 
+  const nonOkViews = viewStates.filter((v) => v.state !== 'up_to_date');
+  const viewSummary =
+    viewStates.length <= 5
+      ? viewStates.map((v) => `${v.name}=${v.state}`).join(', ')
+      : nonOkViews.length === 0
+        ? `${viewStates.length} views up_to_date`
+        : `${viewStates.length - nonOkViews.length}/${viewStates.length} up_to_date; attention: ${nonOkViews.slice(0, 8).map((v) => `${v.name}=${v.state}`).join(', ')}${nonOkViews.length > 8 ? ` (+${nonOkViews.length - 8} more)` : ''}`;
+
   if (hasStale || hasMissing) {
     checks.push({
       id: 'rendered_views',
       status: 'warn',
-      message: `Rendered views in ${targetOutDir}: ${viewStates.map((v) => `${v.name}=${v.state}`).join(', ')}`,
+      message: `Rendered views in ${targetOutDir}: ${viewSummary}`,
       details: viewStates
     });
   } else {
     checks.push({
       id: 'rendered_views',
       status: 'pass',
-      message: `Views in ${targetOutDir}: ${viewStates.map((v) => `${v.name}=${v.state}`).join(', ')}`,
+      message: `Views in ${targetOutDir}: ${viewSummary}`,
       details: viewStates
     });
   }

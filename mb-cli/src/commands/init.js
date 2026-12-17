@@ -24,8 +24,10 @@ const SKILLS_CANDIDATE_ROOTS = [
   path.join(__dirname, '..', '..', '..', 'skills')
 ];
 const SKILL_DIRS = [
+  'mb-docs',
   'mb-init',
   'mb-load',
+  'mb-scan',
   'mb-update',
   'mem-format',
   'mem-load',

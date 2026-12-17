@@ -57,8 +57,24 @@ test('T31c: mb render is byte-for-byte deterministic and never touches knowledge
     assert.ok(snap1.tasks.startsWith(GENERATED_HEADER));
     assert.ok(snap1.session.startsWith(GENERATED_HEADER));
     assert.ok(snap1.edits.startsWith(GENERATED_HEADER));
-    assert.match(snap1.tasks, /\| T31 \| One-Way Renderer \| in_progress \| HIGH \|/);
+    assert.match(snap1.tasks, /\| T31 \| One-Way Renderer \| in_progress \| HIGH \|.*\[Details\]\(tasks\/T31\.md\)/);
     assert.match(snap1.edits, /Rendered deterministic views/);
+
+    // Per-task and per-session views are rendered and linked in canonical text-based format
+    const taskDetail = readFileSync(join(root, 'tasks', 'T31.md'), 'utf8');
+    assert.ok(taskDetail.startsWith(GENERATED_HEADER));
+    assert.match(taskDetail, /# T31: One-Way Renderer/);
+    assert.match(taskDetail, /\*\*Status:\*\* 🔄 IN PROGRESS/);
+    assert.match(taskDetail, /## Progress Tracking/);
+    assert.match(taskDetail, /Rendered deterministic views/);
+    assert.match(taskDetail, /src\/lib\/event-renderer\.js/);
+    const sessionLinkMatch = snap1.session.match(/\*\*Latest Session File\*\*: \[(sessions\/[^\]]+\.md)\]/);
+    assert.ok(sessionLinkMatch, 'expected Latest Session File link in session_cache.md');
+    const sessionDetail = readFileSync(join(root, sessionLinkMatch[1]), 'utf8');
+    assert.ok(sessionDetail.startsWith(GENERATED_HEADER));
+    assert.match(sessionDetail, /## Focus Task\nT31: One-Way Renderer/);
+    assert.match(sessionDetail, /## Work Completed/);
+    assert.match(sessionDetail, /Rendered deterministic views/);
 
     // Re-render and verify byte-for-byte determinism
     const r2 = runCli(['render', '--root', root, '--json'], dir);
@@ -66,6 +82,8 @@ test('T31c: mb render is byte-for-byte deterministic and never touches knowledge
     assert.equal(readFileSync(join(root, 'tasks.md'), 'utf8'), snap1.tasks);
     assert.equal(readFileSync(join(root, 'session_cache.md'), 'utf8'), snap1.session);
     assert.equal(readFileSync(join(root, 'edit_history.md'), 'utf8'), snap1.edits);
+    assert.equal(readFileSync(join(root, 'tasks', 'T31.md'), 'utf8'), taskDetail);
+    assert.equal(readFileSync(join(root, sessionLinkMatch[1]), 'utf8'), sessionDetail);
 
     // Knowledge docs remain untouched
     assert.equal(readFileSync(activeContextPath, 'utf8'), '# Hand-edited Active Context\nDo not touch.\n');

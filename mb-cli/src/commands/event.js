@@ -17,6 +17,14 @@ function collectOption(value, previous) {
   return [...previous, value];
 }
 
+function defaultLocalPeriod(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 12) return 'morning';
+  if (hour >= 12 && hour < 17) return 'afternoon';
+  if (hour >= 17 && hour < 21) return 'evening';
+  return 'night';
+}
+
 function collectGitFiles(root) {
   const candidates = [process.cwd(), dirname(resolve(root))];
   let gitRoot = null;
@@ -53,9 +61,10 @@ function collectGitFiles(root) {
     if (filePath.startsWith('"') && filePath.endsWith('"')) {
       filePath = filePath.slice(1, -1);
     }
-    // Skip internal event store and disposable SQLite cache files
+    // Skip internal event store, disposable SQLite cache, and macOS Finder metadata
     if (
       /(?:^|\/)(?:events|\.cache)(?:\/|$)/.test(filePath) ||
+      /(?:^|\/)\.DS_Store$/.test(filePath) ||
       filePath.startsWith('memory-bank-events/')
     ) {
       continue;
@@ -103,9 +112,11 @@ async function recordWorkEvents({
   task,
   description,
   title,
+  summary,
+  dependsOn,
   priority,
   status,
-  period = 'morning',
+  period,
   filesStr,
   fromGit = false,
   expectedStatusVersion,
@@ -113,7 +124,7 @@ async function recordWorkEvents({
 }) {
   const taskId = validateNonEmpty('Task ID', task);
   const desc = validateNonEmpty('Description', description);
-  const validatedPeriod = validatePeriod(period);
+  const validatedPeriod = validatePeriod(period || defaultLocalPeriod());
   const explicitFiles = parseFilesOption(filesStr);
   const gitFiles = fromGit ? collectGitFiles(root) : [];
   const files = mergeFileLists(gitFiles, explicitFiles);
@@ -121,6 +132,12 @@ async function recordWorkEvents({
   const fieldUpdates = [];
   if (title !== undefined) {
     fieldUpdates.push({ field: 'title', value: validateNonEmpty('Task title', title) });
+  }
+  if (summary !== undefined) {
+    fieldUpdates.push({ field: 'summary', value: validateNonEmpty('Task summary', summary) });
+  }
+  if (dependsOn !== undefined) {
+    fieldUpdates.push({ field: 'depends_on', value: String(dependsOn).trim() });
   }
   if (priority !== undefined) {
     fieldUpdates.push({ field: 'priority', value: validateTaskPriority(priority) });
@@ -193,6 +210,7 @@ async function writeHandoffEvent({
   root,
   focus,
   summary,
+  period,
   next = [],
   openQuestions = [],
   references = [],
@@ -200,6 +218,7 @@ async function writeHandoffEvent({
 }) {
   const focusTask = focus ? validateNonEmpty('Focus task', focus) : null;
   const cleanSummary = summary ? validateNonEmpty('Handoff summary', summary) : null;
+  const validatedPeriod = validatePeriod(period || defaultLocalPeriod());
   const cleanNext = next.map((item) => String(item ?? '').trim()).filter(Boolean);
   const cleanOpen = openQuestions.map((item) => String(item ?? '').trim()).filter(Boolean);
   const cleanRefs = references.map((item) => String(item ?? '').trim()).filter(Boolean);
@@ -221,6 +240,7 @@ async function writeHandoffEvent({
     data: {
       focus_task: focusTask,
       summary: cleanSummary,
+      period: validatedPeriod,
       next: cleanNext,
       open_questions: cleanOpen,
       references: cleanRefs
@@ -320,10 +340,12 @@ export function eventCommand(program) {
     .requiredOption('--description <text>', 'Summary of work performed')
     .option('--status <status>', 'Update task status (e.g., in_progress, completed, paused)')
     .option('--title <title>', 'Update task title')
+    .option('--summary <text>', 'Update task description/goal')
+    .option('--depends-on <ids>', 'Update task dependencies (e.g., T28, T13)')
     .option('--priority <priority>', 'Update task priority (e.g., HIGH, MEDIUM, LOW)')
     .option('--files <list>', 'Comma-separated file changes: Action:path,Action:path')
     .option('--from-git', 'Auto-populate changed files from git status (excluding events/ and .cache/)')
-    .option('--period <period>', 'Session period: morning, afternoon, evening, night', 'morning')
+    .option('--period <period>', 'Session period: morning, afternoon, evening, night (defaults to local time)')
     .option('--expected-status-version <n>', 'Expected version for task status field')
     .option('--actor <name>', 'Actor recording the work', process.env.USER || 'agent')
     .option('--root <dir>', 'Memory Bank root directory (auto-detects <git-root>/memory-bank if omitted)')
@@ -340,6 +362,8 @@ export function eventCommand(program) {
           task: options.task,
           description: options.description,
           title: options.title,
+          summary: options.summary,
+          dependsOn: options.dependsOn,
           priority: options.priority,
           status: options.status,
           period: options.period,
@@ -369,6 +393,7 @@ export function eventCommand(program) {
     .description('Record an explicit session.handoff event for next-session continuity')
     .option('--focus <taskId>', 'Next or current focus task ID (e.g., T34)')
     .option('--summary <text>', 'Short summary of current session state')
+    .option('--period <period>', 'Session period: morning, afternoon, evening, night (defaults to local time)')
     .option('--next <item>', 'Next intended action (repeatable)', collectOption, [])
     .option('--open-question <item>', 'Open question or blocker (repeatable)', collectOption, [])
     .option('--ref <path>', 'Relevant knowledge doc or file path (repeatable)', collectOption, [])
@@ -386,6 +411,7 @@ export function eventCommand(program) {
           root,
           focus: options.focus,
           summary: options.summary,
+          period: options.period,
           next: options.next,
           openQuestions: options.openQuestion,
           references: options.ref,
@@ -412,10 +438,12 @@ export function eventCommand(program) {
     .requiredOption('--description <text>', 'Summary of work performed')
     .option('--status <status>', 'Update task status (pending, in_progress, paused, completed, cancelled)')
     .option('--title <title>', 'Update task title')
+    .option('--summary <text>', 'Update task description/goal')
+    .option('--depends-on <ids>', 'Update task dependencies (e.g., T28, T13)')
     .option('--priority <priority>', 'Update task priority (CRITICAL, HIGH, MEDIUM, LOW, P0-P3)')
     .option('--files <list>', 'Comma-separated file changes: Action:path,Action:path')
     .option('--from-git', 'Auto-populate changed files from git status (excluding events/ and .cache/)')
-    .option('--period <period>', 'Session period: morning, afternoon, evening, night', 'morning')
+    .option('--period <period>', 'Session period: morning, afternoon, evening, night (defaults to local time)')
     .option('--expected-status-version <n>', 'Expected version for task status field')
     .option('--focus <taskId>', 'Handoff next/current focus task ID (records a session.handoff event)')
     .option('--handoff-summary <text>', 'Short handoff summary for next session')
@@ -436,14 +464,17 @@ export function eventCommand(program) {
           requireExisting: !options.create && !options.root
         });
 
+        const resolvedPeriod = validatePeriod(options.period || defaultLocalPeriod());
         const written = await recordWorkEvents({
           root,
           task: options.task,
           description: options.description,
           title: options.title,
+          summary: options.summary,
+          dependsOn: options.dependsOn,
           priority: options.priority,
           status: options.status,
-          period: options.period,
+          period: resolvedPeriod,
           filesStr: options.files,
           fromGit: Boolean(options.fromGit),
           expectedStatusVersion: options.expectedStatusVersion,
@@ -463,6 +494,7 @@ export function eventCommand(program) {
             root,
             focus: options.focus,
             summary: options.handoffSummary,
+            period: resolvedPeriod,
             next: options.next,
             openQuestions: options.openQuestion,
             references: options.ref,
@@ -471,7 +503,6 @@ export function eventCommand(program) {
           written.push(handoffResult);
         }
 
-        const index = await ensureIndex({ root });
         let render = { skipped: true, reason: 'disabled' };
         if (options.render !== false) {
           try {
@@ -494,6 +525,8 @@ export function eventCommand(program) {
             }
           }
         }
+
+        const index = await ensureIndex({ root });
 
         const status = await getIndexStatus({ root });
         const payload = {

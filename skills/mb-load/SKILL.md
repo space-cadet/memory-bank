@@ -13,7 +13,7 @@ Load current project state, session handoff, and task context from the T31 event
   1. Project-local CLI (`npx --no-install mb` or `./node_modules/.bin/mb`)
   2. `mb` on `PATH` (verify T31 support with `mb status --help`)
   3. Configured local checkout (`node "$MB_CLI_PATH"` if set, or `node ./mb-cli/src/index.js` inside `mb-core`)
-  4. If no compatible CLI is available, stop and tell the user.
+  4. **Resilience fallback:** If no compatible CLI is available or SQLite fails, do **not** block—read the rendered Markdown views directly (`session_cache.md`, `tasks.md`, `tasks/<ID>.md`, latest `sessions/*.md`) plus knowledge-layer docs (`projectbrief.md`, `techContext.md`, `systemPatterns.md`, `implementation-details/`).
 - Event root detection:
   1. If `<repo>/memory-bank-events/events/` exists → use `--root memory-bank-events`.
   2. Else if `<repo>/memory-bank/events/` exists → omit `--root` (Git-bounded auto-detection to `<git-root>/memory-bank`).

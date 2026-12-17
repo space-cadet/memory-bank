@@ -1,7 +1,7 @@
 # Event-Sourced Memory Bank and Disposable SQLite Index Plan
 
 *Created: 2026-12-11 10:07:17 IST*
-*Last Updated: 2026-12-12 23:40:00 IST*
+*Last Updated: 2026-12-17 14:27:52 IST*
 
 ## Context and Problem Summary
 
@@ -39,19 +39,22 @@ memory-bank/
 │   └── <ulid>-<kind>.json
 ├── .cache/                 # Gitignored, disposable local index
 │   └── index.sqlite        # Rebuilt automatically from events/ via node:sqlite + FTS5
-├── implementation-details/ # Hand-edited knowledge layer (never generated)
+├── implementation-details/ # Hand-edited system/subsystem architecture & design docs (never generated)
+├── projectbrief.md         # Hand-edited knowledge layer (never generated)
 ├── techContext.md          # Hand-edited knowledge layer (never generated)
-├── productContext.md       # Hand-edited knowledge layer (never generated)
-├── tasks.md                # One-way generated view (read-only header)
-├── session_cache.md        # One-way generated view (read-only header)
-└── edit_history.md         # One-way generated view (read-only header)
+├── systemPatterns.md       # Hand-edited knowledge layer (never generated)
+├── tasks.md                # One-way generated registry linking to tasks/<ID>.md
+├── tasks/<ID>.md           # One-way generated per-task view (canonical text format, read-only header)
+├── session_cache.md        # One-way generated cache linking to latest sessions/<date>-<period>.md
+├── sessions/<date>-<p>.md  # One-way generated per-session view (canonical text format, read-only header)
+└── edit_history.md         # One-way generated newest-first edit log (read-only header)
 ```
 
 ## Minimal Vertical Slice (T31 Spike)
 
 1. **T31a — Event Store (`mb record` / `mb event add`)**: Writes one immutable JSON event with `expected_version` optimistic concurrency; independent fields converge and same-field collisions fail explicitly.
 2. **T31b — Local Index (`mb index` / `mb query` / `mb status`)**: Incrementally builds/rebuilds `memory-bank/.cache/index.sqlite` using `node:sqlite` and exposes structured + FTS5 queries.
-3. **T31c — One-Way Renderer (`mb render`)**: Deterministically renders `tasks.md`, `session_cache.md`, and `edit_history.md` with explicit `<!-- GENERATED FROM events/ — DO NOT EDIT -->` headers.
+3. **T31c — One-Way Renderer (`mb render`)**: Deterministically renders `tasks.md`, `tasks/<ID>.md`, `session_cache.md`, `sessions/<YYYY-MM-DD>-<period>.md`, and `edit_history.md` in canonical text-based formats with local timestamps and explicit `<!-- GENERATED FROM events/ — DO NOT EDIT -->` headers so the Memory Bank remains 100% human-readable on disk even if SQLite or `mb-cli` is unavailable.
 4. **T31d — Worktree & Dogfood Validation**: Test concurrent independent and conflicting writes across 2 real Git worktrees, then dogfood on `mb-core` for 1 week to compare closeout time against the META-1 text baseline (3–10 minutes).
 5. **T31e — Thin MCP Server (optional/later)**: Expose the same write/query/render core as MCP tools for single-call agent closeouts.
 
@@ -99,9 +102,9 @@ Following independent review of both parallel pilots (`super-chat` and `soc_phys
 Strengthened the Event-Based System (EBS) with four core operational capabilities:
 - **Write-time validation ([event-validators.js](../../mb-cli/src/lib/event-validators.js)):** Validates and canonically normalizes task `status` (`pending`, `in_progress`, `paused`, `completed`, `cancelled`), `priority` (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `P0`–`P3`), and `period` (`morning`, `afternoon`, `evening`, `night`) before immutable events are written.
 - **Conflict resolution ([event-state.js](../../mb-cli/src/lib/event-state.js), [event.js](../../mb-cli/src/commands/event.js)):** Added `conflict.resolved` event replay and `mb resolve` (`--event` / `--key` with `--keep-current`, `--accept-attempted`, or `--value`, plus `--note` and `--render`), clearing targeted conflicted `event_id`s without hiding future conflicts.
-- **One-command session close (`mb close` in [event.js](../../mb-cli/src/commands/event.js)):** Records task updates + work entry (with `--from-git`) + optional `session.handoff`, refreshes `.cache/index.sqlite`, and safely renders views in a single command (automatically skipping render with a warning if hand-maintained files lack `GENERATED_HEADER`).
-- **Health check (`mb doctor` in [event-doctor.js](../../mb-cli/src/lib/event-doctor.js), [doctor.js](../../mb-cli/src/commands/doctor.js)):** Read-only check verifying event JSON/schema integrity, canonical fields, zero unresolved conflicts, `.gitignore` coverage for `.cache/` (canonicalizing macOS symlinks), SQLite index freshness, and rendered view alignment (`--strict` exits non-zero on warnings).
-- **Skills & Verification:** Updated `skills/mb-{init,load,update}/SKILL.md`, `mb-cli/templates/skills/mb-*`, and `~/.agents/skills/mb-*`. `npm test` (**36/36 passing**, including end-to-end 2-worktree conflict → `mb resolve` → `mb doctor --strict`), `npm run pack:check`, and `npm run test:packed` all pass.
+- **One-command session close (`mb close` in [event.js](../../mb-cli/src/commands/event.js)):** Records task updates (`--status`, `--title`, `--summary`, `--depends-on`, `--priority`) + work entry (with `--from-git`, skipping `.DS_Store`/`events/`/`.cache/`) + optional `session.handoff` (sharing auto-detected local `--period`), safely renders all views (`tasks.md`, `tasks/<ID>.md`, `session_cache.md`, `sessions/<date>-<period>.md`, `edit_history.md`) *before* refreshing `.cache/index.sqlite` so `mb doctor` stays immediately fresh.
+- **Health check (`mb doctor` in [event-doctor.js](../../mb-cli/src/lib/event-doctor.js), [doctor.js](../../mb-cli/src/commands/doctor.js)):** Read-only check verifying event JSON/schema integrity, canonical fields, zero unresolved conflicts, `.gitignore` coverage for `.cache/` (canonicalizing macOS symlinks), SQLite index freshness, and concise rendered-view alignment (`--strict` exits non-zero on warnings).
+- **Composable `mb-*` skills:** `mb-init`, `mb-load` (with direct Markdown fallback if CLI/SQLite is unavailable), `mb-update`, plus dedicated knowledge-layer skills `mb-scan` (read-only cross-layer ownership scan) and `mb-docs` (initializes/updates system-level knowledge docs, never creating impl docs for minor fixes), bundled in `mb-cli/src/commands/init.js` (`SKILL_DIRS`) and synced across `skills/`, `mb-cli/templates/skills/`, and `~/.agents/skills/`. Verified `npm test` (`36/36`), `npm run pack:check`, and `npm run test:packed`.
 
 ## Related Documents
 - [T31 Task](../tasks/T31.md)

@@ -19,12 +19,13 @@ Record completed work, task state transitions, and session handoffs as immutable
   2. Else if `<repo>/memory-bank/events/` exists → use `--root memory-bank`.
   3. Else → stop and tell the user no event-sourced Memory Bank exists (suggest `/mb-init`).
 
-## 2. Gather Change Context
+## 2. Gather Change Context & Knowledge-Doc Check
 
-- If the session already identifies the task ID, summary, status change, and modified files, use them directly (skip broad discovery).
-- Otherwise inspect `git status --short` and `git diff --stat`, and check `mb status --root <root>` to confirm the task ID and current status.
-- Determine the local period (`morning`, `afternoon`, `evening`, `night`) in IST (or the project's timezone).
-- Prefer `--from-git` on `mb record` when working in a clean/scoped Git working tree so modified tests and source files are not missed; pass explicit `--files "Action:path,..."` when unrelated working-tree changes should be excluded.
+- If a `/mb-scan` handoff already exists in this session, reuse its task ID, summary, status change, modified files, and knowledge-doc targets directly.
+- Otherwise, if the session already identifies the task ID, summary, status change, and modified files, use them directly (skip broad discovery); if ownership or doc impact is unclear, run `/mb-scan` first.
+- `--period` auto-detects from local clock time (`morning`, `afternoon`, `evening`, `night`) if omitted.
+- Prefer `--from-git` on `mb record` / `mb close` when working in an uncommitted/scoped Git working tree (`.DS_Store`, `events/`, and `.cache/` are skipped automatically); if work was already committed, pass explicit `--files "Action:path,..."`.
+- **Knowledge layer gate (for architectural/design work):** Events record *what* happened (including minor fixes and routine edits); `implementation-details/` and core knowledge docs document **system/subsystem architecture, contracts, and design plans** (live-indexed by FTS5). Before running `mb close`, check whether this session changed system architecture, contracts, schemas, or an active design plan. If yes, run `/mb-docs` (Mode 2) *first*—updating an existing doc, or creating a new `implementation-details/` doc only for a new subsystem/major initiative (never for minor fixes)—then pass every created/updated doc path via `--ref <path>` into `mb close` so `mb index` re-indexes it and `latestHandoff.references` links it.
 
 ## 3. Preferred One-Command Close (`mb close`)
 
@@ -38,6 +39,8 @@ mb close --root <root> \
   [--files "Modified:path/one.ts,Created:path/two.ts"] \
   [--status <in_progress|completed|paused|pending|cancelled>] \
   [--title "<title>"] \
+  [--summary "<task goal/description>"] \
+  [--depends-on "<T28, T13>"] \
   [--priority <CRITICAL|HIGH|MEDIUM|LOW>] \
   [--focus <NEXT_OR_CURRENT_TASK_ID>] \
   [--handoff-summary "<concise state summary>"] \
@@ -67,5 +70,5 @@ mb render --root <root> [--out memory-bank/.generated]
 
 ## 5. Knowledge Layer & Parallel-Mode Reminder
 
-- T31 never edits knowledge-layer Markdown (`memory-bank/implementation-details/`, `techContext.md`, `systemPatterns.md`, `activeContext.md`). Update those directly when durable technical knowledge changed.
-- In parallel mode (`memory-bank-events/`), `/mb-update` does not touch the text-based `memory-bank/`; remind the user if they also want `/mem-update` run to keep the text Memory Bank in sync.
+- The `mb` CLI never edits knowledge-layer Markdown (`memory-bank/implementation-details/`, `techContext.md`, `systemPatterns.md`, `projectbrief.md`). Use `/mb-docs` (or `/mb-scan` → `/mb-docs`) when durable technical knowledge changed, and link updated paths via `mb close --ref <path>`.
+- In parallel mode (`memory-bank-events/`), `/mb-update` does not touch the text-based `memory-bank/` operational files (`tasks.md`, `session_cache.md`, `edit_history.md`, `edits/`); remind the user if they also want `/mem-update` run to keep the text Memory Bank in sync.

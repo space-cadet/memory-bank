@@ -21,7 +21,7 @@ Check the repository root for existing `memory-bank/` and `memory-bank-events/`:
 
 - **Parallel mode (default when `memory-bank/` already exists):** Use `--root memory-bank-events`. Keeps the existing hand-edited text Memory Bank completely untouched.
 - **In-place side-by-side mode (only if user explicitly requests it):** Use `memory-bank/` (`events/` + `.cache/`), and always pass `--out memory-bank/.generated` to `mb render` while hand-edited Markdown remains authoritative.
-- **Fresh project (no `memory-bank/` exists):** Use `memory-bank/` and bootstrap with `mb event add --create ...`, `mb record --create ...`, or `mb handoff --create ...`.
+- **Fresh project (no `memory-bank/` exists):** First run `/mb-docs` (Mode 1: Initialize Knowledge Layer) to scaffold and seed `memory-bank/projectbrief.md`, `techContext.md`, and `systemPatterns.md`, then bootstrap `memory-bank/events/` with `mb event add --create ...`, `mb record --create ...`, or `mb handoff --create ...`.
 
 If `memory-bank-events/` already exists, report its current `mb status` instead of re-initializing unless the user asked to re-import (`mb import` is idempotent).
 

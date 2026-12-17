@@ -1,13 +1,13 @@
 # Active Context
 
-*Last Updated: 2026-12-12 23:40:00 IST*
+*Last Updated: 2026-12-17 14:27:52 IST*
 
 ## Current Tasks
 1. **[T31]**: Event-Sourced Memory Bank and Disposable SQLite Index (HIGH priority)
    - Status: 🔄 IN PROGRESS
-   - Current Focus: T31 polish + EBS hardening sprint complete (`36/36` tests + packed install passing): `mb close`, `mb resolve` (`conflict.resolved`), `mb doctor`, write-time validation, `mb handoff`, `mb record --from-git`, live-doc FTS5, and portable `mb-*` skills
-   - Boundary: Production Memory Bank remains text-first and npm deployment untouched until parallel dogfooding (`super-chat`, `soc_physics`) completes
-   - Next: Dogfood `mb close` / `mb doctor` across `super-chat` and `soc_physics`, benchmark closeouts against META-1, and decide on optional `depends_on` or local `npm link`
+   - Current Focus: Completed `agent-bus` trial fixes (`36/36` tests + packed install passing): composable `mb-scan` & `mb-docs` skills, canonical text-format `tasks/<ID>.md` & `sessions/<date>-<period>.md` rendering in local time, `mb handoff --period`, `--summary`/`--depends-on`, render-before-index in `mb close`, and `mb-load` Markdown fallback
+   - Boundary: Production Memory Bank remains text-first until trials (`super-chat`, `soc_physics`, `agent-bus`) complete and npm prerelease (`T27`) is cut
+   - Next: Commit pending `mb-core` T31 changes, optionally add `mb init --events` single-shot fresh-repo bootstrap, and bump/publish npm prerelease (`space-cadet` authenticated)
 
 2. **[T29]**: Evaluate Beads and Dolt for Multi-Worktree Memory Bank Coordination (HIGH priority)
    - Status: ⏸️ PAUSED

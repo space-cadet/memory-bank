@@ -1,24 +1,24 @@
 # Session Cache
 
 *Created: 2026-08-14 IST*
-*Last Updated: 2026-12-12 23:40:00 IST*
+*Last Updated: 2026-12-17 14:27:52 IST*
 
-**Started**: 2026-12-12 18:18:00 IST
+**Started**: 2026-12-17 12:13:06 IST
 **Focus Task**: T31: Event-Sourced Memory Bank and Disposable SQLite Index
-**Session File**: `sessions/2026-12-12-evening.md`
-**Status**: 🔄 Completed EBS hardening sprint (`mb close`, `mb resolve`, `mb doctor`, write-time validation; `36/36` tests + packed install passing)
+**Session File**: `sessions/2026-12-17-afternoon.md`
+**Status**: 🔄 Added `mb-scan`/`mb-docs` skills + canonical `tasks/<ID>.md` & `sessions/<date>-<period>.md` rendering (`36/36` tests + packed install passing)
 
 ## Overview
 
-- Last Session: 2026-12-12
-- Current Period: evening
+- Last Session: 2026-12-17
+- Current Period: afternoon
 
 ## Active Tasks
 
 ### T31: Event-Sourced Memory Bank and Disposable SQLite Index
 **Status:** 🔄 **IN PROGRESS**
-**Context**: Completed both the pilot polish pass and EBS hardening sprint (`36/36` CLI tests + `pack:check` + `test:packed` passing): write-time canonical validation, immutable `conflict.resolved` + `mb resolve`, one-command `mb close` (record + handoff + index + safe render), `mb doctor` health checks (`--strict`), metadata-only binary import, live-doc FTS5, and portable `mb-*` skills synced into `mb-cli/templates/skills/` and `~/.agents/skills/`.
-**Next**: Dogfood `mb close` and `mb doctor` across `super-chat` and `soc_physics`, measure closeout timings against META-1, and commit pending `mb-core` changes before any production migration or npm release.
+**Context**: Addressed `agent-bus` fresh-repo trial findings: added composable `mb-scan` and `mb-docs` skills (bundled in `mb-cli init` and synced to `~/.agents/skills/`), extended `mb render` to generate canonical text-format `tasks/<ID>.md` and `sessions/<YYYY-MM-DD>-<period>.md` in local time (with period-less handoff folding and overwrite guard), added `--period` to `mb handoff`, auto-detected local `--period`, added `--summary` & `--depends-on`, fixed `mb close` to render before indexing, and added Markdown fallback to `mb-load`. Verified `36/36` tests, `pack:check`, and `test:packed`.
+**Next**: Commit `mb-core` T31 changes, optionally add `mb init --events` fresh-repo bootstrap, and bump/publish a new npm prerelease (`npm whoami` confirmed as `space-cadet`).
 
 ### META-1: Memory Bank Update and Maintenance
 **Status:** 🔄 **IN PROGRESS**
