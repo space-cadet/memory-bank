@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -47,6 +47,25 @@ test('initializes bundled mb-* and mem-* agent skills in a clean project', () =>
     for (const skill of ['mb-docs', 'mb-init', 'mb-load', 'mb-scan', 'mb-update', 'mem-format', 'mem-load', 'mem-scan', 'mem-update']) {
       assert.ok(existsSync(join(project, '.agents', 'skills', skill, 'SKILL.md')), `missing skill ${skill}`);
     }
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
+test('initializes T31 event-sourced Memory Bank with --events in a clean project', () => {
+  const project = mkdtempSync(join(tmpdir(), 'memory-bank-cli-events-test-'));
+  try {
+    const result = runCli(['init', '--events'], project, 'yes\n');
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(existsSync(join(project, 'memory-bank', 'events')));
+    assert.ok(existsSync(join(project, 'memory-bank', 'projectbrief.md')));
+    assert.ok(existsSync(join(project, 'memory-bank', 'techContext.md')));
+    assert.ok(existsSync(join(project, 'memory-bank', 'systemPatterns.md')));
+    assert.ok(existsSync(join(project, 'AGENTS.md')));
+    assert.ok(!existsSync(join(project, 'memory-bank', 'tasks.md')));
+    assert.ok(!existsSync(join(project, 'memory-bank', 'database')));
+    const gitignore = readFileSync(join(project, '.gitignore'), 'utf8');
+    assert.match(gitignore, /^memory-bank\/\.cache\/$/m);
   } finally {
     rmSync(project, { recursive: true, force: true });
   }

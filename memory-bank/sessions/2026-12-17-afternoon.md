@@ -1,7 +1,7 @@
 # Session 2026-12-17 - Afternoon
 
 *Created: 2026-12-17 14:27:52 IST*
-*Last Updated: 2026-12-17 14:27:52 IST*
+*Last Updated: 2026-12-17 16:05:12 IST*
 
 ## Focus Task
 T31: Event-Sourced Memory Bank and Disposable SQLite Index
@@ -14,8 +14,10 @@ T31: Event-Sourced Memory Bank and Disposable SQLite Index
   - Updated `mb-cli/src/commands/event.js` to add `--period` to `mb handoff`, auto-detect local `--period`, add `--summary` & `--depends-on`, render views before `ensureIndex()` in `mb close`, and skip `.DS_Store` in `--from-git`.
   - Updated `mb-cli/src/lib/event-doctor.js` for concise `rendered_views` summaries when >5 views exist.
 - Verified `npm test` (`36/36`), `npm run pack:check`, and `npm run test:packed` passing in `mb-cli/`, and confirmed local npm auth (`space-cadet`).
+- Released `@space-cadet/memory-bank@0.1.0` (`T27`): bumped `mb-cli/package.json` and `mb-cli/CHANGELOG.md`, committed (`07a722a`), tagged `v0.1.0`, pushed to `origin/main`, and published to npm (`latest: 0.1.0`, `beta: 0.1.0-beta.1`).
+- Implemented `mb init --events` single-shot fresh-repo event bootstrap (`mb-cli/src/index.js`, `mb-cli/src/commands/init.js`, `mb-cli/test/cli.test.js`) and aligned `engines.node` (`>=22`) + `.github/workflows/mb-cli.yml` (`node-version: 22`). Verified `npm test` (`37/37`), `pack:check`, and `test:packed` passing.
 
 ## Next Steps
-- Commit today's `mb-core` T31 and skill changes.
-- Optionally add a single-shot `mb init --events` fresh-repo bootstrap command.
-- Bump `mb-cli/package.json` and publish a new npm prerelease (`T27`) when ready.
+- Commit and push the `mb init --events` + Node 22 alignment changes.
+- Optionally wire up GitHub Actions Trusted Publishing (OIDC) for future `v*` tag releases (`T27`).
+- Continue real-repo trials (`super-chat`, `soc_physics`, `agent-bus`) under `T31d`.

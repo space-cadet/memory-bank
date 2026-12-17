@@ -301,6 +301,7 @@ async function promptForSelectiveInit(scan) {
 function determineComponentsToInit(scan, options) {
   const components = {
     core: false,
+    events: false,
     templates: false,
     skills: false,
     database: false,
@@ -312,12 +313,16 @@ function determineComponentsToInit(scan, options) {
     return { ...components, core: true, templates: true, skills: true, database: true, viewer: true };
   }
 
-  if (options.core || options.templates || options.skills || options.database || options.setupViewer) {
+  if (options.core || options.events || options.templates || options.skills || options.database || options.setupViewer) {
     if (options.core) components.core = true;
+    if (options.events) components.events = true;
     if (options.templates) components.templates = true;
     if (options.skills) components.skills = true;
     if (options.database) components.database = true;
     if (options.setupViewer) components.viewer = true;
+    if (components.events && !components.core && !components.templates && !components.database && !components.viewer) {
+      components.directories = false;
+    }
     return components;
   }
 
@@ -451,7 +456,7 @@ export async function initCommand(options) {
     Object.assign(options, interactiveComponents);
   }
 
-  if (scan.exists && !options.force && !options.core && !options.templates && !options.skills && !options.database && !options.setupViewer && !options.skipExisting && !options.full && !options.interactive) {
+  if (scan.exists && !options.force && !options.core && !options.events && !options.templates && !options.skills && !options.database && !options.setupViewer && !options.skipExisting && !options.full && !options.interactive) {
     await promptForSelectiveInit(scan);
     return;
   }
@@ -604,6 +609,7 @@ export async function initCommand(options) {
     let targetPaths = new Set([targetDir]);
     
     if (components.core) summary.push('Core memory bank files (including AGENTS.md)');
+    if (components.events) summary.push('Event-sourced Memory Bank (events/, .cache/ gitignore, knowledge docs, AGENTS.md)');
     if (components.templates) summary.push('Template files');
     if (components.skills) summary.push('Agent skills (.agents/skills/)');
     if (components.database) {
@@ -860,6 +866,59 @@ export async function initCommand(options) {
             console.warn(`  ⚠️  Warning: Source file not found: ${file}`);
           }
         }
+      }
+      console.log('');
+    }
+
+    if (components.events) {
+      const eventDirs = [
+        'memory-bank',
+        'memory-bank/events',
+        'memory-bank/tasks',
+        'memory-bank/sessions',
+        'memory-bank/implementation-details'
+      ];
+      console.log('Event-sourced Memory Bank directories:');
+      for (const dir of eventDirs) {
+        const dirPath = path.join(targetDir, dir);
+        const exists = fs.existsSync(dirPath);
+        console.log(`  [${exists ? '✓' : '+'}] ${dir}/`);
+        if (!options.dryRun && !exists) {
+          await mkdir(dirPath, { recursive: true });
+        }
+      }
+
+      const knowledgeFiles = ['projectbrief.md', 'techContext.md', 'systemPatterns.md'];
+      console.log('\nKnowledge-layer docs in memory-bank/:');
+      for (const file of knowledgeFiles) {
+        const filePath = path.join(mbDir, file);
+        const exists = fs.existsSync(filePath);
+        console.log(`  [${exists ? '✓' : '+'}] ${file}`);
+        if (!options.dryRun && (!exists || options.force)) {
+          if (file === 'projectbrief.md') {
+            await writeProjectBriefFile(filePath);
+          } else {
+            const title = file === 'techContext.md' ? 'Technical Context' : 'System Patterns';
+            await writeFile(filePath, `# ${title}\n\n*Initialized: ${getCurrentTimestamp()}*\n`, { flag: 'w' });
+          }
+        }
+      }
+
+      const agentsMdPath = path.join(targetDir, 'AGENTS.md');
+      const agentsExists = fs.existsSync(agentsMdPath);
+      console.log(`\nProject instructions:\n  [${agentsExists ? '✓' : '+'}] AGENTS.md`);
+      if (!options.dryRun && (!agentsExists || options.force)) {
+        await writeAgentsMdFile(agentsMdPath);
+      }
+
+      const gitignorePath = path.join(targetDir, '.gitignore');
+      const cacheEntry = 'memory-bank/.cache/';
+      const existingGitignore = fs.existsSync(gitignorePath) ? fs.readFileSync(gitignorePath, 'utf8') : '';
+      const hasCacheIgnore = existingGitignore.split(/\r?\n/).some((line) => line.trim() === cacheEntry);
+      console.log(`\nGitignore:\n  [${hasCacheIgnore ? '✓' : '+'}] ${cacheEntry} in .gitignore`);
+      if (!options.dryRun && !hasCacheIgnore) {
+        const prefix = existingGitignore.length > 0 && !existingGitignore.endsWith('\n') ? '\n' : '';
+        await writeFile(gitignorePath, `${existingGitignore}${prefix}${cacheEntry}\n`, { flag: 'w' });
       }
       console.log('');
     }

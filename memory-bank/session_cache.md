@@ -1,12 +1,12 @@
 # Session Cache
 
 *Created: 2026-08-14 IST*
-*Last Updated: 2026-12-17 14:27:52 IST*
+*Last Updated: 2026-12-17 16:05:12 IST*
 
 **Started**: 2026-12-17 12:13:06 IST
 **Focus Task**: T31: Event-Sourced Memory Bank and Disposable SQLite Index
 **Session File**: `sessions/2026-12-17-afternoon.md`
-**Status**: 🔄 Added `mb-scan`/`mb-docs` skills + canonical `tasks/<ID>.md` & `sessions/<date>-<period>.md` rendering (`36/36` tests + packed install passing)
+**Status**: 🔄 Published `@space-cadet/memory-bank@0.1.0` (`T27`) + added `mb init --events` & Node 22 alignment (`37/37` tests + packed install passing)
 
 ## Overview
 
@@ -17,8 +17,8 @@
 
 ### T31: Event-Sourced Memory Bank and Disposable SQLite Index
 **Status:** 🔄 **IN PROGRESS**
-**Context**: Addressed `agent-bus` fresh-repo trial findings: added composable `mb-scan` and `mb-docs` skills (bundled in `mb-cli init` and synced to `~/.agents/skills/`), extended `mb render` to generate canonical text-format `tasks/<ID>.md` and `sessions/<YYYY-MM-DD>-<period>.md` in local time (with period-less handoff folding and overwrite guard), added `--period` to `mb handoff`, auto-detected local `--period`, added `--summary` & `--depends-on`, fixed `mb close` to render before indexing, and added Markdown fallback to `mb-load`. Verified `36/36` tests, `pack:check`, and `test:packed`.
-**Next**: Commit `mb-core` T31 changes, optionally add `mb init --events` fresh-repo bootstrap, and bump/publish a new npm prerelease (`npm whoami` confirmed as `space-cadet`).
+**Context**: Published `@space-cadet/memory-bank@0.1.0` (`07a722a`, tag `v0.1.0`, npm `latest: 0.1.0`), added `mb init --events` single-shot fresh-repo event bootstrap, and aligned `engines.node` (`>=22`) + `.github/workflows/mb-cli.yml` (`node-version: 22`). Verified `37/37` tests, `pack:check`, and `test:packed`.
+**Next**: Commit/push `mb init --events` + Node 22 changes, optionally add GitHub Actions OIDC publishing (`T27`), and continue `T31d` real-repo trials.
 
 ### META-1: Memory Bank Update and Maintenance
 **Status:** 🔄 **IN PROGRESS**

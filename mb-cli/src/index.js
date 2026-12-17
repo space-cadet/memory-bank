@@ -33,6 +33,7 @@ program
   .option('-d, --dry-run', 'Show what would be created without making any changes')
   .option('--full', 'Initialize all components (equivalent to --force)')
   .option('--core', 'Initialize only core files (tasks.md, session_cache.md, AGENTS.md, etc.)')
+  .option('--events', 'Initialize T31 event-sourced Memory Bank (events/, .gitignore for .cache/, knowledge docs, AGENTS.md)')
   .option('--templates', 'Initialize only template files')
   .option('--skills', 'Initialize only agent skills (.agents/skills/mb-* and mem-*)')
   .option('--database', 'Initialize only database files and migration scripts')
@@ -45,6 +46,7 @@ Examples:
   mb init --dry-run            # Preview changes without making them
   mb init --interactive        # Step-by-step interactive setup
   mb init --core               # Initialize only core files
+  mb init --events             # Initialize T31 event-sourced Memory Bank (fresh repo)
   mb init --database --setup-viewer  # Initialize database + viewer
   mb init --full               # Reinitialize everything
   mb init --dry-run --full     # Preview full reinitialization
@@ -57,6 +59,7 @@ When a memory bank already exists:
   
 Components:
   core: Essential memory bank files (tasks.md, projectbrief.md, AGENTS.md, etc.)
+  events: T31 event-sourced store (events/, .cache/ gitignore, knowledge docs, AGENTS.md)
   templates: File templates in memory-bank/templates/
   skills: Agent skills (mb-* and mem-*) in .agents/skills/
   database: SQLite setup, database files, and parser scripts

@@ -1,13 +1,13 @@
 # Active Context
 
-*Last Updated: 2026-12-17 14:27:52 IST*
+*Last Updated: 2026-12-17 16:05:12 IST*
 
 ## Current Tasks
 1. **[T31]**: Event-Sourced Memory Bank and Disposable SQLite Index (HIGH priority)
    - Status: 🔄 IN PROGRESS
-   - Current Focus: Completed `agent-bus` trial fixes (`36/36` tests + packed install passing): composable `mb-scan` & `mb-docs` skills, canonical text-format `tasks/<ID>.md` & `sessions/<date>-<period>.md` rendering in local time, `mb handoff --period`, `--summary`/`--depends-on`, render-before-index in `mb close`, and `mb-load` Markdown fallback
-   - Boundary: Production Memory Bank remains text-first until trials (`super-chat`, `soc_physics`, `agent-bus`) complete and npm prerelease (`T27`) is cut
-   - Next: Commit pending `mb-core` T31 changes, optionally add `mb init --events` single-shot fresh-repo bootstrap, and bump/publish npm prerelease (`space-cadet` authenticated)
+   - Current Focus: Published `@space-cadet/memory-bank@0.1.0`, added `mb init --events` fresh-repo bootstrap, and aligned `engines.node` (`>=22`) + CI (`node-version: 22`) (`37/37` tests + packed install passing)
+   - Boundary: Production Memory Bank remains text-first until real-repo trials (`super-chat`, `soc_physics`, `agent-bus`) complete
+   - Next: Commit/push uncommitted `mb init --events` + Node 22 changes and continue `T31d` trials
 
 2. **[T29]**: Evaluate Beads and Dolt for Multi-Worktree Memory Bank Coordination (HIGH priority)
    - Status: ⏸️ PAUSED
@@ -33,9 +33,9 @@
 
 5. **[T27]**: Publish the Memory Bank CLI to npm (HIGH priority)
    - Status: 🔄 IN PROGRESS
-   - Current Focus: `0.1.0-beta.1` is published and accepted; dist-tag cleanup is blocked by npm permission, while the GitHub Actions runtime update is CI-green
+   - Current Focus: `@space-cadet/memory-bank@0.1.0` published to npm (`latest: 0.1.0`, `v0.1.0` tagged on `origin/main`), cleanly superseding `0.1.0-beta.1` on `latest`
    - Dependencies: T13 CLI functionality and T25 clean-install/package lessons
-   - Next: Obtain dist-tag management permission, then gather prerelease feedback before stable release
+   - Next: Optionally wire up GitHub Actions Trusted Publishing (OIDC) for future tag releases, or close `T27`
 
 6. **[META-1]**: Memory Bank Update and Maintenance (HIGH priority)
    - Status: 🔄 IN PROGRESS
